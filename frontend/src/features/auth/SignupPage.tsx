@@ -12,21 +12,14 @@ export function SignupPage() {
   const [username, setUsername] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [confirm, setConfirm] = useState("");
   const [error, setError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
-
-  const mismatch = confirm.length > 0 && confirm !== password;
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
     setError("");
     if (password.length < MIN_PASSWORD) {
       setError(`Password must be at least ${MIN_PASSWORD} characters.`);
-      return;
-    }
-    if (password !== confirm) {
-      setError("Passwords don't match.");
       return;
     }
     setIsSubmitting(true);
@@ -60,9 +53,11 @@ export function SignupPage() {
             value={username}
             onChange={(e) => setUsername(e.target.value)}
             autoComplete="username"
+            aria-describedby="signup-username-hint"
             required
             autoFocus
           />
+          <p id="signup-username-hint" className="field-hint">How you'll appear in Kadence.</p>
         </div>
 
         <div>
@@ -88,17 +83,6 @@ export function SignupPage() {
           minLength={MIN_PASSWORD}
           hint={`At least ${MIN_PASSWORD} characters.`}
         />
-
-        <div>
-          <PasswordField
-            id="signup-confirm"
-            label="Confirm password"
-            value={confirm}
-            onChange={setConfirm}
-            autoComplete="new-password"
-          />
-          {mismatch && <p role="alert" className="mt-1 text-xs text-danger">Passwords don't match.</p>}
-        </div>
 
         {error && (
           <p role="alert" className="rounded-md border border-danger/20 bg-danger-muted px-3 py-2 text-[13px] text-danger">

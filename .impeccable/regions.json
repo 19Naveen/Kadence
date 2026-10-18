@@ -1,0 +1,162 @@
+{
+  "regions": [
+    {
+      "id": "sidebar",
+      "kind": "chrome",
+      "box": {
+        "x": 0.0,
+        "y": 0.0,
+        "w": 0.14754098360655737,
+        "h": 1.0
+      },
+      "container": true,
+      "snap": false,
+      "note": "Slate navigation region; user explicitly requests existing Home/Data/Analyze/Machine learning groups and existing logo instead of the image labels and mark.",
+      "grid": "A0:B9"
+    },
+    {
+      "id": "page-title",
+      "kind": "text",
+      "box": {
+        "x": 0.15699873896595207,
+        "y": 0.012096774193548387,
+        "w": 0.12295081967213115,
+        "h": 0.038306451612903226
+      },
+      "snap": false,
+      "note": "Data sources in a compact semibold UI sans.",
+      "grid": "B0:C0"
+    },
+    {
+      "id": "search",
+      "kind": "control",
+      "box": {
+        "x": 0.725094577553594,
+        "y": 0.010080645161290322,
+        "w": 0.17276166456494324,
+        "h": 0.04032258064516129
+      },
+      "snap": false,
+      "note": "Search datasets field.",
+      "grid": "H0:I0"
+    },
+    {
+      "id": "add-data",
+      "kind": "control",
+      "box": {
+        "x": 0.9047919293820933,
+        "y": 0.010080645161290322,
+        "w": 0.08385876418663304,
+        "h": 0.04032258064516129
+      },
+      "snap": false,
+      "note": "Deep jade Add data button.",
+      "grid": "J0:J0"
+    },
+    {
+      "id": "dataset-selector",
+      "kind": "control",
+      "box": {
+        "x": 0.15889029003783103,
+        "y": 0.07056451612903226,
+        "w": 0.16897856242118536,
+        "h": 0.04233870967741935
+      },
+      "snap": false,
+      "note": "Compact selected dataset dropdown.",
+      "grid": "B0:D1"
+    },
+    {
+      "id": "dataset-context",
+      "kind": "text",
+      "box": {
+        "x": 0.3360655737704918,
+        "y": 0.07560483870967742,
+        "w": 0.1273644388398487,
+        "h": 0.028225806451612902
+      },
+      "snap": false,
+      "note": "CSV, row count and version; use actual active dataset values.",
+      "grid": "D0:E1"
+    },
+    {
+      "id": "browse",
+      "kind": "control",
+      "box": {
+        "x": 0.47162673392181587,
+        "y": 0.07560483870967742,
+        "w": 0.08448928121059268,
+        "h": 0.028225806451612902
+      },
+      "snap": false,
+      "note": "View all datasets button opens collection on demand.",
+      "grid": "E0:F1"
+    },
+    {
+      "id": "dataset-actions",
+      "kind": "control",
+      "box": {
+        "x": 0.6765447667087011,
+        "y": 0.07056451612903226,
+        "w": 0.31273644388398486,
+        "h": 0.04233870967741935
+      },
+      "snap": false,
+      "note": "Open in Pipeline Studio, New version, Details; model datasets retain Open in Models behavior.",
+      "grid": "G0:J1"
+    },
+    {
+      "id": "tabs",
+      "kind": "control",
+      "box": {
+        "x": 0.14754098360655737,
+        "y": 0.12298387096774194,
+        "w": 0.23329129886506936,
+        "h": 0.04334677419354839
+      },
+      "snap": false,
+      "note": "Preview, Columns, Versions, Lineage tabs.",
+      "grid": "B1:D1"
+    },
+    {
+      "id": "table-header",
+      "kind": "control",
+      "box": {
+        "x": 0.14754098360655737,
+        "y": 0.1743951612903226,
+        "w": 0.8524590163934426,
+        "h": 0.034274193548387094
+      },
+      "snap": false,
+      "note": "Real dataset column names in a compact data grid.",
+      "grid": "B1:J2"
+    },
+    {
+      "id": "table-body",
+      "kind": "control",
+      "box": {
+        "x": 0.14754098360655737,
+        "y": 0.2086693548387097,
+        "w": 0.8524590163934426,
+        "h": 0.719758064516129
+      },
+      "container": true,
+      "snap": false,
+      "note": "Runtime table fills all remaining width and height; real rows replace the illustrative image data.",
+      "grid": "B2:J9"
+    },
+    {
+      "id": "status",
+      "kind": "text",
+      "box": {
+        "x": 0.15889029003783103,
+        "y": 0.9415322580645161,
+        "w": 0.22068095838587642,
+        "h": 0.02620967741935484
+      },
+      "snap": false,
+      "note": "Actual preview count of the full dataset; omit the image-only design preview annotation.",
+      "grid": "B9:D9"
+    }
+  ]
+}

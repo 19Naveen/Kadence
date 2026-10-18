@@ -2,7 +2,7 @@
 
 export const NODE_W = 232;
 export const NODE_H = 58;
-const GAP_X = 96;
+const GAP_X = 176; // room for a join label between columns
 const GAP_Y = 18;
 const PAD = 24;
 

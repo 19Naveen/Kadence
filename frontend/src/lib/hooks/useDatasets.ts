@@ -17,6 +17,8 @@ export interface DatasetSummary {
   version_count: number;
   latest_row_count: number | null;
   latest_file_size: number | null;
+  /** Built from other datasets (join / append), not imported. */
+  is_model?: boolean;
 }
 
 export interface QueryResult {

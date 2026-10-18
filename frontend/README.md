@@ -68,13 +68,13 @@ frontend/
     │   ├── landing/
     │   │   ├── LandingPage.tsx    # Composition root
     │   │   ├── landingContent.ts  # Typed feature + step arrays
-    │   │   └── components/        # LandingNavbar, HeroSection, FeaturesSection, HowItWorksSection, CtaBanner, LandingFooter
+    │   │   └── components/        # LandingNavbar, HeroSection, FeaturesSection, CtaBanner, LandingFooter
     │   ├── auth/
     │   │   ├── SigninPage.tsx     # Email + password sign in → /app
     │   │   └── SignupPage.tsx     # Registration → /onboarding
     │   ├── onboarding/
     │   │   └── OnboardingPage.tsx # Workspace creation; no AppShell
-    │   ├── data-import/           # "Data sources" (full-bleed): list + detail split view
+    │   ├── data-import/           # "Data sources": wide preview, dataset browser and details drawers
     │   │   ├── DataImportPage.tsx # Toolbar, dataset list, selection bar (Join / Delete), drop-anywhere
     │   │   ├── DatasetDetail.tsx  # Detail pane: Preview / Columns / Versions / Lineage tabs
     │   │   ├── AddDataDialog.tsx  # "Source → Details" load flow (files or database)
@@ -82,7 +82,6 @@ frontend/
     │   ├── data-transform/        # Pipeline Studio (Power Query-style)
     │   │   ├── DataTransformPage.tsx # Layout, source loading, steps + undo/redo, save/discard
     │   │   ├── Ribbon.tsx         # Home / Transform / Add column / Combine command tabs
-    │   │   ├── DatasetsPane.tsx   # Left pane: datasets, quick Merge / Append into the current one
     │   │   ├── AppliedSteps.tsx   # Right pane: applied steps with row/column deltas
     │   │   ├── DataGrid.tsx       # Grid: type glyphs, column quality profile, column selection + menu
     │   │   ├── StepDialogs.tsx    # StepDialog (generic), MergeDialog (join), AppendDialog
@@ -151,9 +150,9 @@ Public routes are open to all. `/signin` and `/signup` are wrapped in `<PublicOn
 | `/signup` | `SignupPage` | No (public only) | Username + email + password registration |
 | `/auth` | Redirect → `/signin` | — | Legacy redirect |
 | `/onboarding` | `OnboardingPage` | Yes | Create first workspace (no AppShell) |
-| `/app` | `HomePage` | Yes | Real workspace counts, recent datasets, quick actions |
-| `/app/data-import` | `DataImportPage` (**Data sources**) | Yes | One library of all datasets; upload files (two files can be imported and opened joined), connect a database, details panel with versions + lineage, select two datasets → "Join these two" |
-| `/app/data-transform` | `DataTransformPage` (**Pipeline Studio**) | Yes | Router state `{mode:"import", jobId, …}` reviews a staged import ("Import dataset"); `{mode:"shape", datasetId, presetSteps?}` shapes an existing dataset and saves as a new version or a new dataset. Full-bleed route |
+| `/app` | `HomePage` | Yes | Compact workspace counts, recent dataset table, workspace tools |
+| `/app/data-import` | `DataImportPage` (**Data sources**) | Yes | Full-width dataset preview; dataset selector; searchable browser with source filters and bulk Join/Delete; Details drawer with Overview / Columns / Versions / Lineage; file and database imports |
+| `/app/data-transform` | `DataTransformPage` (**Pipeline Studio**) | Yes | Source dataset selector in the title bar; switching protects unsaved steps. Combine contains Join / Append. Router state `{mode:"import", jobId, …}` reviews a staged import ("Import dataset"); `{mode:"shape", datasetId, presetSteps?}` shapes an existing dataset and saves as a new version or a new dataset. Full-bleed route |
 | `/app/models` | `ModelsPage` (**Models**) | Yes | Workspace lineage graph; select a node for its recipe, Rebuild, preview. Accepts router state `{select, notice}`. Full-bleed route |
 | `/app/models/new` | `ModelBuilderPage` | Yes | Build a model: base table + join clauses (live match/duplicate checks on a 200-row sample), optional column selection; creates a dataset via `combine`. Accepts router state `{baseId}`. Full-bleed route |
 | `/app/query-studio` | `QueryStudioPage` | Yes | Read-only SQL on the latest version via DuckDB. Full-bleed route |
@@ -175,10 +174,9 @@ Grouped by the data lifecycle:
 | Group | Pages |
 |---|---|
 | (top) | Home |
-| Bring in | Data sources |
-| Shape | Pipeline Studio |
-| Ask | Query Studio, Dashboards |
-| Model | AutoML Lab, Model training, Predictions — marked **Preview** (no backend; sample data) |
+| Data | Data sources, Pipeline Studio, Models |
+| Analyze | Query Studio, Dashboards |
+| Machine learning · beta | AutoML Lab, Model training, Predictions — preview features with sample data |
 
 ---
 
@@ -287,17 +285,21 @@ The **ML pages** (Training, Prediction, AutoML, Deploy Sim) still use mock data 
 
 ## Design System
 
-Built on TailwindCSS 4 with a token layer. Light theme by default; `[data-theme='dark']` overrides exist.
+Built on TailwindCSS 4 with a token layer. Theme follows the saved System / Light / Dark choice; `[data-theme='dark']` overrides the working surfaces. The sidebar keeps its own slate navigation palette in both themes. Durable visual rules and extracted tokens are in [DESIGN.md](../DESIGN.md).
 
 ### Color tokens (`src/styles/tokens.css`, exposed as Tailwind colors in `globals.css`)
 
 | Token | Value | Usage |
 |---|---|---|
-| `bg` / `surface` / `surface-2/3` | `#F4F5F7` / white / greys | Canvas, cards, wells |
-| `text` / `text-secondary` / `text-tertiary` | `#15171C` … | Ink and supporting text (use `text-text-secondary`) |
-| `primary` (+ `primary-muted`) | blue `#2156D9` | Buttons, selection, focus rings, links (`accent` follows primary) |
-| `signal` (+ `signal-muted`) | amber | **Only** for showing data change: row/column deltas, new-column highlights, duplicate-row warnings |
+| `bg` / `surface` / `surface-2/3` | `hsl(216 24% 97%)` / white / cool neutral greys | Canvas, working surfaces, wells and table headers |
+| `text` / `text-secondary` / `text-tertiary` | `hsl(213 29% 17%)` / `hsl(214 16% 35%)` / `hsl(214 11% 43%)` | Ink and supporting text |
+| `primary` (+ `primary-light`, `primary-muted`, `primary-fg`) | deep jade `hsl(168 85% 21%)` | Buttons, selection, focus rings and links. `primary-fg` is white in light mode and ink in dark mode |
+| `nav-*` | slate ground `hsl(211 27% 22%)`, jade active fill | Separate sidebar theme, including menus, muted text and group separators |
+| `border` / `border-subtle` / `border-control` | structural / quiet / stronger | Pane rules, table grid and identifiable form-control boundaries |
+| `signal` (+ `signal-muted`) | warm orange `#C04F0C` | **Only** for showing data change: row/column deltas, new-column highlights, duplicate-row warnings |
 | `success` / `warning` / `danger` / `info` (+ `-muted`) | | Status |
+
+Jade identifies actions; orange remains reserved for data changes. The logo (`LogoMark` in `src/components/shared/BrandMark.tsx`, mirrored in `public/favicon.svg`) keeps its fixed brand colours: jade tile, white K, and an orange last beat.
 
 ### Component utility classes (`@utility` in `src/styles/globals.css`)
 
@@ -309,10 +311,11 @@ Built on TailwindCSS 4 with a token layer. Light theme by default; `[data-theme=
 | `.input` | Inputs and selects |
 | `.field-label`, `.field-hint` | Form labels and help text |
 | `.badge`, `.section-label`, `.kbd`, `.tabular` | Small labels, eyebrows, key hints, tabular numbers |
+| `.workbench-header`, `.workbench-title` | Shared compact workbench header and page-title hierarchy |
 
 ### Typography
 
-- **Interface:** IBM Plex Sans (base 14px, dense UI 13px); headings are plain semibold, no display face
+- **Interface:** Noto Sans HK (base 14px, dense controls 13px); compact workbench titles are 25px bold
 - **Data / code:** IBM Plex Mono
 
 ### Conventions
@@ -324,10 +327,32 @@ Built on TailwindCSS 4 with a token layer. Light theme by default; `[data-theme=
   toolbars, panes, tables and 1px separators.
 - Sidebar collapses to an icon rail (button or Ctrl/Cmd+B), stored in `localStorage`
   (`kadence.sidebar.collapsed`).
+- Desktop sidebar width scales from 212px to 236px; the collapsed rail is 52px.
+- Dataset browsing and metadata open as drawers so the preview retains the working width.
+  Dialogs contain keyboard focus, support Escape, and return focus when closed.
+- Query Studio uses the available workspace width for its editor and results.
+- Pipeline Studio identifies the active source with a labelled selector in its
+  title bar. Join and Append live under Combine; command search opens through
+  Add step or Ctrl/Cmd+K rather than a separate search control on the main screen.
 
 ### Custom animations
 
 `fadeIn`, `slideUp`, `scaleIn` — defined in the `@theme` block of `src/styles/globals.css`.
+
+### Desktop redesign
+
+The user approved the [compact workspace mockup](../.impeccable/mocks/compact-workspace.png),
+with the existing Home / Data / Analyze / Machine learning navigation groups preserved.
+Its desktop layout is implemented: a dataset selector above a wide preview, with
+dataset browsing opened on demand. The Details drawer contains Overview, Columns,
+Versions and Lineage; the preview stays in the main workspace without a tab strip.
+Browse datasets beside the selector is the single collection entry point; source
+type, row count and version appear in Details rather than repeating across toolbars.
+Home prioritizes the recent dataset
+table and a compact tools list. The first mockups were rejected for oversized dataset
+panes and wasted working space. Mobile redesign is outside this change's scope.
+The [prompt and review status](../.impeccable/mocks/compact-workspace.json) accompany
+the image; existing brand assets and feature behavior remain the implementation reference.
 
 ---
 
@@ -366,6 +391,71 @@ npm run preview
 ---
 
 ## Changelog
+
+### 2026-10-18 — Pipeline Studio on small screens
+
+- Below `sm` the title bar shows only the dataset name; ribbon tabs never wrap (the row scrolls), and "Search steps" collapses to an icon.
+
+### 2026-10-18 — Theme picker, models labelled, clearer nav
+
+- Theme picker (System / Light / Dark) in the sidebar's user menu. `src/lib/theme.ts` stores the choice in `kadence.theme`, and an inline script in `index.html` applies it before first paint. Until now the dark theme couldn't be reached.
+- Datasets built from others (`is_model` from the API) show as "Model" with the model icon in Data sources, on Home and in the Pipeline Studio datasets strip. Data sources gets a "Models" filter, and a model's detail swaps "New version" (an upload) for "Open in Models", where it can be rebuilt.
+- The sidebar group "Models · beta" is renamed "Machine learning · beta" so it isn't confused with dataset models under Data.
+
+### 2026-10-18 — Dashboards keep their charts
+
+- Chart settings (never data) are saved per workspace in `localStorage` (`kadence.dashboards.<workspaceId>`) and recalculated from the latest version when the page opens. Before, every chart was lost on navigation.
+- Saving starts only after the stored charts are restored, so the first save can't wipe them. Charts that can't be recalculated show their error in the card.
+- The dataset dropdown has a visible label, and the header's "Add chart" is hidden while the empty state offers "Add your first chart".
+
+### 2026-10-18 — Query Studio: Columns panel
+
+- New collapsible Columns panel (lg and up): the selected dataset's columns in table order with type glyphs. Clicking one inserts it at the cursor, quoted when needed. The hidden state is remembered in `kadence.query.columns.hidden`.
+- Heading reads "Query <dataset> with SQL".
+
+### 2026-10-18 — Models: create works, readable graph, clash warning
+
+- Fixed: "Create model" never enabled. `useOtherDataset` returned a new `table` object on every render, so the builder's preview effect restarted forever and `evaluating` stayed true. The table is now memoized in the shared hook, which also stops needless re-evaluation in the Join and Append dialogs.
+- Lineage graph: wider gap between columns so join labels sit between nodes ("left join on customer_id"); correct plurals in the header; the legend only shows once the graph has edges; the duplicate "Create a model" button is gone.
+- Model builder: a visible "Name" label with an example; a tighter diagram so the result card fits; a warning when joined columns already exist and would arrive as `<name>_right`.
+
+### 2026-10-18 — Pipeline Studio and Data sources: layout control and join vocabulary
+
+- Pipeline Studio: the datasets pane on the left is now a strip above the ribbon (`DatasetsBar`). Each chip opens its dataset, and its menu joins or appends it into the current one. Applied steps collapses to a rail showing the step count; the choice is remembered in `kadence.studio.steps.collapsed`.
+- The grid scrolls a step's new columns into view and tints them (after a join they used to land off-screen).
+- One word for joining datasets: "Join" in Data sources, the ribbon ("Join dataset"), the dialog ("Join another dataset") and the step name (frontend and backend op catalogs). Dialog confirm buttons name their action ("Add step", "Join", "Append") instead of "OK".
+- The misleading ribbon hint "Select a column to use column commands" is gone (those commands open a dialog when no column is selected); the empty Applied steps list now explains how to add steps.
+- Data sources: the dataset list can be hidden on wide screens for a full-width preview (remembered in `kadence.sources.list.hidden`).
+
+### 2026-10-18 — Data sources: discoverable join, one primary action
+
+- Dataset checkboxes are always visible, the list shows "Tick two datasets to join them" when nothing is selected, and the selection bar explains what's missing (one more, or too many). Join is a secondary button rather than a ghost link.
+- The page header's "Add data" is now secondary so "Open in Pipeline Studio" is the one primary action. The sidebar's "Add data" passes `state={{ add: true }}`, which opens the Add data dialog; before, it did nothing when you were already on the page.
+
+### 2026-10-18 — Home: summary strip and action tiles
+
+- Home shows a summary strip (datasets, rows, versions, last import), then the four "Start something" actions as tiles, then recent datasets. The duplicate "Open Pipeline Studio" header button is gone, and the recent-datasets table drops its secondary columns on mobile.
+- Query Studio accepts `state={{ datasetId }}` to preselect a dataset; Home's "Query" row action uses it.
+
+### 2026-10-18 — Onboarding shows setup progress
+
+- `/onboarding` shows a three-step indicator (Account, Workspace, Data). Creating a workspace now goes to Data sources, the next step, instead of Home.
+
+### 2026-10-18 — New logo and jade theme
+
+- Logo: a K whose upper arm is three rising beats, the last one orange (`LogoMark`), used in the landing nav, auth pages, sidebar, mobile header and favicon. Page title and `theme-color` updated.
+- Theme: blue replaced by jade `#0D8273`, amber by warm orange, with neutrals tinted toward jade. New `primary-fg` token so dark mode can use a bright jade with ink text. The unused `accent` tokens were removed.
+- Sidebar: the active nav item uses jade, the logo links to Home, and the workspace tile is outlined instead of solid black.
+
+### 2026-10-18 — Sign-up form: fewer fields
+
+- Removed the "Confirm password" field; the password field's show/hide toggle covers typos. Username now has a hint saying what it's for.
+
+### 2026-10-18 — Landing page polish and text contrast
+
+- Hero shows a sample Pipeline Studio view (applied steps plus a merged table, with the joined columns marked the way the studio marks them) in place of grey placeholder bars; secondary columns hide on mobile so the merged columns stay visible.
+- Removed the "How it works" section, which repeated the features grid, and its nav and footer links. Navbar content now lines up with the page content.
+- `--text-tertiary` darkened to #71717A (light) and 56% lightness (dark) so tertiary text meets WCAG AA contrast.
 
 ### 2026-10-18 — Models: lineage graph and model builder
 
@@ -542,3 +632,46 @@ npm run preview
 - Auth page (login + signup) wired to backend `/auth` endpoints
 - All feature pages scaffolded (Data Import, Transform, Query Studio, EDA, ML, AutoML, Deploy Sim, Workspace Settings)
 - Mock data layer for non-auth features pending backend integration
+
+### 2026-10-18 — Compact desktop redesign mockup
+
+- Added a reviewable desktop mockup and its generation prompt. The revision removes
+  the permanent secondary dataset browser and details inspector to give more space
+  to the table; no frontend source changes have been made.
+
+### 2026-10-18 — Implement approved compact desktop workspace
+
+- Replaced the permanent Data sources list pane with a dataset selector and searchable
+  browser drawer; metadata opens separately. Kept source filters, bulk Join/Delete,
+  imports, version history and lineage, with real previews filling the workspace.
+- Preserved the existing sidebar groups and logo, introduced a slate sidebar with
+  distinct navigation tokens, and aligned typography and workbench headers.
+- Simplified Home to compact counts, recent datasets and a tools list; widened
+  Query Studio's editor and results. Dialogs now contain and restore keyboard focus.
+- Recorded the implemented visual system in `DESIGN.md`. Verified desktop layouts
+  at 1280px and 1440px, light/dark themes and sidebar collapse; production build passes.
+
+### 2026-10-18 — Consolidate dataset information inside Details
+
+- Moved Columns, Versions and Lineage into the existing Details drawer alongside
+  an Overview tab for metadata. The data preview now fills the main workspace
+  without a separate tab strip and stays mounted while inspecting details.
+- Kept arrow-key tab navigation, focus containment and Escape dismissal in the drawer.
+
+### 2026-10-18 — Remove repeated dataset context
+
+- Removed the header's dataset count and duplicate search trigger. Browse datasets
+  beside the selector now opens the searchable collection and bulk actions.
+- Moved source type, row count and version into Details so the toolbar concentrates
+  on dataset selection and actions. The preview footer still states its row limit.
+- Verified real data in all four Details tabs, arrow-key navigation, focus return,
+  collection search and dataset switching. Desktop checks at 1280px and 1440px and
+  the production build pass.
+
+### 2026-10-18 — Clarify Pipeline Studio source selection
+
+- Replaced the ambiguous dataset chip strip with a labelled Source dataset selector
+  in the title bar, preserving unsaved-step confirmation when switching. Import
+  review continues to identify its staged source separately.
+- Removed the main ribbon's Search steps control. Add step and Ctrl/Cmd+K still
+  open the command palette; Join and Append remain available under Combine.

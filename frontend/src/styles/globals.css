@@ -11,11 +11,11 @@
   --color-text-tertiary: hsl(var(--text-tertiary));
   --color-border: hsl(var(--border));
   --color-border-subtle: hsl(var(--border-subtle));
+  --color-border-control: hsl(var(--border-control));
   --color-primary: hsl(var(--primary));
   --color-primary-light: hsl(var(--primary-light));
   --color-primary-muted: hsl(var(--primary-muted));
-  --color-accent: hsl(var(--accent));
-  --color-accent-light: hsl(var(--accent-light));
+  --color-primary-fg: hsl(var(--primary-fg));
   --color-signal: hsl(var(--signal));
   --color-signal-muted: hsl(var(--signal-muted));
   --color-success: hsl(var(--success));
@@ -27,16 +27,16 @@
   --color-info: hsl(var(--info));
   --color-info-muted: hsl(var(--info-muted));
 
-  --font-sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-heading: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-sans: "Noto Sans HK", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-heading: "Noto Sans HK", system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
 
   --text-2xs: 0.6875rem;
   --text-2xs--line-height: 1rem;
   --text-2xs--letter-spacing: 0.01em;
 
-  --shadow-soft-lg: 0 12px 32px -12px rgba(16, 16, 24, 0.22), 0 0 0 1px rgba(16, 16, 24, 0.04);
-  --shadow-soft-md: 0 4px 12px -4px rgba(16, 16, 24, 0.14);
+  --shadow-soft-lg: 0 12px 32px -12px rgba(13, 40, 44, 0.20), 0 0 0 1px rgba(13, 40, 44, 0.04);
+  --shadow-soft-md: 0 4px 12px -4px rgba(13, 40, 44, 0.14);
   --shadow-soft-sm: 0 1px 2px rgba(16, 24, 40, 0.06);
   --shadow-inner-soft: inset 0 1px 2px rgba(16, 24, 40, 0.04);
 
@@ -83,7 +83,7 @@
 }
 
 @utility btn-primary {
-  @apply bg-primary text-white hover:bg-primary-light;
+  @apply bg-primary text-primary-fg hover:bg-primary-light;
 }
 
 @utility btn-secondary {
@@ -105,7 +105,7 @@
 }
 
 @utility input {
-  @apply w-full h-8 px-2.5 text-[13px] bg-surface text-text border border-border rounded-md transition-colors duration-150;
+  @apply w-full h-8 px-2.5 text-[13px] bg-surface text-text border border-border-control rounded-md transition-colors duration-150;
   @apply placeholder:text-text-tertiary;
   @apply focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/15;
   @apply disabled:opacity-60 disabled:cursor-not-allowed;
@@ -140,6 +140,44 @@
   animation: fadeIn 0.18s ease-out;
 }
 
+@utility workbench-header {
+  @apply flex h-14 shrink-0 items-center gap-3 border-b border-border bg-surface px-4;
+}
+
+@utility workbench-title {
+  @apply shrink-0 text-[25px] font-bold leading-8 tracking-tight;
+}
+
+.source-header { height: clamp(56px, 3.78vw, 60px); }
+.source-toolbar { min-height: clamp(56px, 4.04vw, 64px); }
+.source-header .btn,
+.source-toolbar .btn,
+.source-toolbar .input { height: clamp(34px, 2.52vw, 40px); }
+.source-header .btn-primary { min-width: clamp(120px, 8.38vw, 133px); font-size: 14px; }
+.source-header .btn-primary svg { width: 20px; height: 20px; }
+.source-toolbar select { width: clamp(208px, 16.8vw, 268px); }
+
+/* Sidebar surfaces keep their own contrast in either workspace theme. */
+.app-sidebar {
+  --color-bg: hsl(var(--nav-bg));
+  --color-surface: hsl(var(--nav-surface));
+  --color-surface-2: hsl(var(--nav-bg));
+  --color-surface-3: hsl(var(--nav-hover));
+  --color-text: hsl(var(--nav-text));
+  --color-text-secondary: hsl(var(--nav-text));
+  --color-text-tertiary: hsl(var(--nav-muted));
+  --color-border: hsl(var(--nav-border));
+  --color-border-subtle: hsl(var(--nav-border));
+  --color-border-control: hsl(var(--nav-muted));
+  --color-primary: hsl(var(--nav-text));
+  --color-primary-light: hsl(210 30% 88%);
+  --color-primary-fg: hsl(var(--nav-bg));
+  --color-primary-muted: hsl(var(--nav-active));
+  --color-danger: hsl(354 85% 78%);
+  background: hsl(var(--nav-bg));
+  color: hsl(var(--nav-text));
+}
+
 /* ── Base ───────────────────────────────────────────────────────────────────── */
 
 @layer base {
@@ -168,6 +206,7 @@
   textarea,
   select {
     @apply bg-surface text-text;
+    caret-color: hsl(var(--primary));
   }
 
   h1,
@@ -217,9 +256,8 @@
     *,
     ::before,
     ::after {
-      animation-duration: 0.01ms !important;
-      animation-iteration-count: 1 !important;
-      transition-duration: 0.01ms !important;
+      animation: none !important;
+      transition-duration: 0s !important;
       scroll-behavior: auto !important;
     }
   }

@@ -1,18 +1,22 @@
 import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
-import { ArrowLeft, GitMerge, LoaderCircle, MoreHorizontal, Plus, RefreshCw, Trash2, Workflow } from "lucide-react";
+import { Link } from "react-router-dom";
+import { Blocks, GitMerge, Info, LoaderCircle, MoreHorizontal, Plus, RefreshCw, Trash2, Workflow } from "lucide-react";
 import { cn } from "../../lib/cn";
+import { Dialog } from "../../components/shared/Dialog";
 import { useQueryApi, type DatasetPreview, type DatasetSummary } from "../../lib/hooks/useDatasets";
 import { fetchLineage, isFileSource, listVersions, type DatasetVersion, type LineageNode } from "../../lib/api/ingest";
 import { formatBytes, formatCount, formatDate, formatDateTime, plural } from "../../lib/format";
-import { SourceIcon, sourceLabel } from "./sources";
+import { SourceIcon, datasetLabel, sourceLabel } from "./sources";
 
-const TABS = ["Preview", "Columns", "Versions", "Lineage"] as const;
+const TABS = ["Overview", "Columns", "Versions", "Lineage"] as const;
 type Tab = (typeof TABS)[number];
 
 interface Props {
   dataset: DatasetSummary;
+  datasets: DatasetSummary[];
   authHeaders: () => Record<string, string>;
-  onBack: () => void;
+  onSelect: (id: string) => void;
+  onBrowse: () => void;
   onOpenStudio: () => void;
   onNewVersion: () => void;
   onDelete: () => void;
@@ -23,25 +27,29 @@ export function DatasetDetail(props: Props) {
   return dataset.version_count === 0 ? <NotImported {...props} /> : <ReadyDetail key={dataset.id} {...props} />;
 }
 
-function BackButton({ onBack }: { onBack: () => void }) {
+function DatasetSelector({ dataset, datasets, onSelect, onBrowse }: Props) {
   return (
-    <button className="btn-icon -ml-2 shrink-0 lg:hidden" aria-label="Back to the list" onClick={onBack}>
-      <ArrowLeft size={16} />
-    </button>
+    <div className="flex min-w-0 items-center gap-3">
+      <label className="relative block min-w-0 max-w-64">
+        <SourceIcon type={dataset.source_type} model={dataset.is_model} className="pointer-events-none absolute left-2.5 top-1/2 z-10 -translate-y-1/2 text-text-secondary" />
+        <select aria-label="Dataset" className="input min-w-44 pl-8 font-medium" value={dataset.id} onChange={(e) => onSelect(e.target.value)}>
+          {datasets.map((d) => <option key={d.id} value={d.id}>{d.name}{d.version_count === 0 ? " (not imported)" : ""}</option>)}
+        </select>
+      </label>
+      <button className="shrink-0 text-xs font-medium text-primary underline-offset-4 hover:underline" onClick={onBrowse}>
+        Browse datasets
+      </button>
+    </div>
   );
 }
 
-function NotImported({ dataset, onBack, onDelete }: Props) {
+function NotImported(props: Props) {
+  const { onDelete } = props;
   return (
     <div className="min-h-0 flex-1 overflow-y-auto">
-      <header className="flex items-center gap-2 border-b border-border px-6 py-4">
-        <BackButton onBack={onBack} />
-        <div className="min-w-0">
-          <h2 className="truncate text-lg font-semibold">{dataset.name}</h2>
-          <p className="text-[13px] text-text-secondary">
-            {sourceLabel(dataset.source_type)} · staged {formatDate(dataset.created_at)} · <span className="text-signal">Not imported</span>
-          </p>
-        </div>
+      <header className="flex min-h-12 items-center gap-3 border-b border-border px-4 py-2">
+        <DatasetSelector {...props} />
+        <span className="text-xs text-signal">Not imported</span>
       </header>
       <div className="max-w-lg px-6 py-6 text-[13px] text-text-secondary">
         <p>
@@ -56,8 +64,10 @@ function NotImported({ dataset, onBack, onDelete }: Props) {
   );
 }
 
-function ReadyDetail({ dataset, authHeaders, onBack, onOpenStudio, onNewVersion, onDelete }: Props) {
-  const [tab, setTab] = useState<Tab>("Preview");
+function ReadyDetail(props: Props) {
+  const { dataset, authHeaders, onOpenStudio, onNewVersion, onDelete } = props;
+  const [detailsOpen, setDetailsOpen] = useState(false);
+  const [tab, setTab] = useState<Tab>("Overview");
   const [versions, setVersions] = useState<DatasetVersion[] | null>(null);
   const [versionsError, setVersionsError] = useState("");
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
@@ -85,56 +95,77 @@ function ReadyDetail({ dataset, authHeaders, onBack, onOpenStudio, onNewVersion,
 
   return (
     <>
-      <header className="flex flex-wrap items-center gap-x-4 gap-y-3 border-b border-border px-6 pb-3 pt-4">
-        <div className="flex min-w-0 flex-1 items-center gap-2">
-          <BackButton onBack={onBack} />
-          <div className="min-w-0">
-            <h2 className="truncate text-lg font-semibold">{dataset.name}</h2>
-            <p className="tabular truncate text-[13px] text-text-secondary">
-              {sourceLabel(dataset.source_type)} · created {formatDate(dataset.created_at)} · {formatBytes(dataset.latest_file_size)}
-            </p>
-          </div>
-        </div>
+      <header className="source-toolbar flex shrink-0 flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-border px-4 py-2">
+        <DatasetSelector {...props} />
         <div className="flex items-center gap-2">
-          <button className="btn btn-primary" onClick={onOpenStudio}><Workflow size={15} /> Open in Pipeline Studio</button>
-          <button
-            className="btn btn-secondary"
-            onClick={onNewVersion}
-            title={file ? "Upload a file as the next version" : "Read the table again as the next version"}
-          >
-            {file ? <Plus size={15} /> : <RefreshCw size={15} />} New version
-          </button>
+          <button className="btn btn-secondary" onClick={onOpenStudio}><Workflow size={15} /> Open in Pipeline Studio</button>
+          {dataset.is_model ? (
+            // A model's next version comes from rebuilding it, not from a new upload.
+            <Link className="btn btn-secondary" to="/app/models" state={{ select: dataset.id }} title="Rebuild it from its sources on the Models screen">
+              <Blocks size={15} /> Open in Models
+            </Link>
+          ) : (
+            <button
+              className="btn btn-secondary"
+              onClick={onNewVersion}
+              title={file ? "Upload a file as the next version" : "Read the table again as the next version"}
+            >
+              {file ? <Plus size={15} /> : <RefreshCw size={15} />} New version
+            </button>
+          )}
+          <button className="btn btn-secondary" onClick={() => setDetailsOpen(true)}><Info size={14} /> Details</button>
           <MoreMenu label={`More actions for ${dataset.name}`} onDelete={onDelete} />
         </div>
       </header>
 
-      <div role="tablist" aria-label="Dataset details" onKeyDown={onTabKey} className="flex gap-5 border-b border-border px-6">
-        {TABS.map((t, i) => (
-          <button
-            key={t}
-            ref={(el) => { tabRefs.current[i] = el; }}
-            role="tab"
-            id={`ds-tab-${t}`}
-            aria-selected={tab === t}
-            aria-controls={`ds-panel-${t}`}
-            tabIndex={tab === t ? 0 : -1}
-            onClick={() => setTab(t)}
-            className={cn(
-              "-mb-px h-10 border-b-2 text-[13px] font-medium transition-colors",
-              tab === t ? "border-primary text-text" : "border-transparent text-text-secondary hover:text-text",
-            )}
-          >
-            {t}
-          </button>
-        ))}
-      </div>
+      <section aria-label="Data preview" className="min-h-0 flex-1 overflow-hidden">
+        <PreviewTab dataset={dataset} />
+      </section>
 
-      <div role="tabpanel" id={`ds-panel-${tab}`} aria-labelledby={`ds-tab-${tab}`} className="min-h-0 flex-1 overflow-auto">
-        {tab === "Preview" && <PreviewTab dataset={dataset} />}
-        {tab === "Columns" && <ColumnsTab versions={versions} error={versionsError} />}
-        {tab === "Versions" && <VersionsTab versions={versions} error={versionsError} />}
-        {tab === "Lineage" && <LineageTab datasetId={dataset.id} authHeaders={authHeaders} />}
-      </div>
+      <Dialog open={detailsOpen} onClose={() => setDetailsOpen(false)} variant="side" title="Dataset details" description={dataset.name}>
+        <div role="tablist" aria-label="Dataset details" onKeyDown={onTabKey} className="-mx-5 -mt-4 flex gap-5 border-b border-border px-5">
+          {TABS.map((t, i) => (
+            <button
+              key={t}
+              ref={(el) => { tabRefs.current[i] = el; }}
+              role="tab"
+              id={`ds-tab-${t}`}
+              aria-selected={tab === t}
+              aria-controls={`ds-panel-${t}`}
+              tabIndex={tab === t ? 0 : -1}
+              onClick={() => setTab(t)}
+              className={cn(
+                "-mb-px h-10 border-b-2 text-[13px] font-medium transition-colors",
+                tab === t ? "border-primary text-text" : "border-transparent text-text-secondary hover:text-text",
+              )}
+            >
+              {t}
+            </button>
+          ))}
+        </div>
+
+        <div role="tabpanel" id={`ds-panel-${tab}`} aria-labelledby={`ds-tab-${tab}`} tabIndex={0} className="-mx-5 overflow-x-auto focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary">
+          {tab === "Columns" && <ColumnsTab versions={versions} error={versionsError} />}
+          {tab === "Versions" && <VersionsTab versions={versions} error={versionsError} />}
+          {tab === "Lineage" && <LineageTab datasetId={dataset.id} authHeaders={authHeaders} />}
+          {tab === "Overview" && (
+            <dl className="divide-y divide-border-subtle px-5 text-[13px]">
+              {[
+                ["Source", datasetLabel(dataset)],
+                ["Rows", formatCount(dataset.latest_row_count)],
+                ["Version", `v${dataset.version_count}`],
+                ["Created", formatDate(dataset.created_at)],
+                ["Size", formatBytes(dataset.latest_file_size)],
+                ...(dataset.description ? [["Description", dataset.description]] : []),
+              ].map(([label, value]) => (
+                <div key={label} className="grid grid-cols-[100px_1fr] gap-4 py-3">
+                  <dt className="text-text-secondary">{label}</dt><dd className="min-w-0 break-words font-medium">{value}</dd>
+                </div>
+              ))}
+            </dl>
+          )}
+        </div>
+      </Dialog>
     </>
   );
 }
@@ -210,17 +241,17 @@ function PreviewTab({ dataset }: { dataset: DatasetSummary }) {
   if (!data.columns.length) return <p className="px-6 py-6 text-[13px] text-text-tertiary">This dataset has no columns.</p>;
 
   return (
-    <div>
-      <table className="w-max min-w-full border-separate border-spacing-0 font-mono text-[12.5px]">
+    <div className="flex h-full min-h-0 flex-col">
+      <div className="min-h-0 flex-1 overflow-auto pt-2">
+      <table className="w-max min-w-full border-separate border-spacing-0 text-[12.5px]">
         <thead>
           <tr>
-            <th className="sticky top-0 z-10 w-12 border-b border-r border-border bg-surface-2 px-3 py-1.5 text-right font-normal text-text-tertiary">
+            <th className="sticky top-0 z-10 w-10 border-b border-r border-border bg-surface-2 px-2 py-2 text-right font-normal text-text-tertiary">
               <span className="sr-only">Row</span>
             </th>
             {data.columns.map((c) => (
-              <th key={c} className="sticky top-0 z-10 border-b border-r border-border-subtle bg-surface-2 px-3 py-1.5 text-left align-bottom last:border-r-0">
+              <th key={c} title={`${c}: ${data.dataset_schema[c] ?? ""}`} className="sticky top-0 z-10 border-b border-r border-border-subtle bg-surface-2 px-2 py-2 text-left align-bottom last:border-r-0">
                 <span className="block font-medium text-text">{c}</span>
-                <span className="block text-[11px] font-normal text-text-tertiary">{data.dataset_schema[c] ?? ""}</span>
               </th>
             ))}
           </tr>
@@ -228,12 +259,12 @@ function PreviewTab({ dataset }: { dataset: DatasetSummary }) {
         <tbody>
           {data.rows.map((row, r) => (
             <tr key={r} className="hover:bg-surface-2/60">
-              <td className="tabular border-b border-r border-border-subtle px-3 py-1 text-right text-text-tertiary">{r + 1}</td>
+              <td className="tabular border-b border-r border-border-subtle px-2 py-1 text-right font-mono text-text-tertiary">{r + 1}</td>
               {row.map((v, c) => (
                 <td
                   key={c}
                   className={cn(
-                    "max-w-80 truncate whitespace-nowrap border-b border-r border-border-subtle px-3 py-1 last:border-r-0",
+                    "max-w-80 truncate whitespace-nowrap border-b border-r border-border-subtle px-2 py-1 font-mono last:border-r-0",
                     typeof v === "number" && "tabular text-right",
                   )}
                 >
@@ -244,7 +275,8 @@ function PreviewTab({ dataset }: { dataset: DatasetSummary }) {
           ))}
         </tbody>
       </table>
-      <p className="tabular px-6 py-2.5 text-xs text-text-tertiary">
+      </div>
+      <p className="tabular shrink-0 border-t border-border bg-surface px-4 py-1.5 text-xs text-text-secondary">
         Showing {formatCount(data.rows.length)} of {plural(dataset.latest_row_count ?? data.rows.length, "row")} from the latest version.
       </p>
     </div>

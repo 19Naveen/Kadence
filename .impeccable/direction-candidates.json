@@ -1,0 +1,40 @@
+{
+  "seed": "9bc613c6",
+  "orderedCandidates": [
+    [
+      "research-desk",
+      "Research desk",
+      "Laboratory notebooks: legible working sheets, explicit context, restrained controls."
+    ],
+    [
+      "drafting-workspace",
+      "Drafting workspace",
+      "CAD inspectors: a dominant working canvas with subordinate tool and property rails."
+    ],
+    [
+      "data-atlas",
+      "Data atlas",
+      "GIS workspaces: layers, lineage and tabular evidence remain coordinated."
+    ],
+    [
+      "collection-index",
+      "Collection index",
+      "Archive finding aids: the dataset collection leads, with row detail immediately beneath."
+    ],
+    [
+      "data-bench",
+      "Data bench",
+      "Query execution-plan inspectors: dataset context, command strip, primary data pane and measured inspector."
+    ],
+    [
+      "instrument-panel",
+      "Instrument panel",
+      "Laboratory instruments: discrete states and dependable control placement."
+    ],
+    [
+      "version-desk",
+      "Version desk",
+      "Revision comparison tools: stable columns and clear before-and-after relationships."
+    ]
+  ]
+}

@@ -210,3 +210,19 @@ def test_rebuild_rejects_unrebuildable(client, dispatched, config, message):
     assert resp.status_code == 400
     assert message in resp.json()["detail"]
     assert dispatched == []
+
+
+# ── dataset list ──────────────────────────────────────────────────────────────
+
+def test_dataset_list_flags_models(client, monkeypatch):
+    c, world = client
+    monkeypatch.setattr(repo, "list_versions", lambda db, did: [world["versions"][did]] if did in world["versions"] else [])
+    orders = _add(world, _ds("orders"))
+    customers = _add(world, _ds("customers"))
+    _add(world, _ds("orders_joined"), {
+        "_primary_dataset_id": str(orders.id),
+        "_transforms": [{"type": "join", "dataset_id": str(customers.id), "left_on": "cid", "right_on": "cid", "how": "left"}],
+    })
+    resp = c.get("/api/v1/data-ingest/datasets", params={"workspace_id": str(WS)})
+    assert resp.status_code == 200
+    assert {d["name"]: d["is_model"] for d in resp.json()} == {"orders": False, "customers": False, "orders_joined": True}

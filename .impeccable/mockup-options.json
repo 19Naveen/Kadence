@@ -1,0 +1,218 @@
+{
+  "title": "Kadence desktop \u2014 choose a direction",
+  "question": "Compare the desktop mockups. Choose a direction to carry into the running app, or leave a specific steer.",
+  "options": [
+    {
+      "id": "assigned",
+      "label": "Data bench",
+      "kicker": "A",
+      "lineage": "Query execution-plan inspectors",
+      "thesis": "A focused analytical workbench with a dominant data pane.",
+      "palette": [
+        "#263443",
+        "#EDF1F5",
+        "#FFFFFF",
+        "#126E60"
+      ],
+      "materials": [
+        "steel navigation",
+        "white working panes",
+        "measured typography"
+      ],
+      "viewport": "Compact dataset browser, strong page title, expansive preview and a slim context inspector.",
+      "risk": "The inspector must stay subordinate as the dataset grows.",
+      "raised": [
+        {
+          "from": "Operations board",
+          "raise": "Rows and selection remain visually stable across state changes."
+        },
+        {
+          "from": "Monochrome product system",
+          "raise": "Typography and surface contrast carry hierarchy before accent color."
+        },
+        {
+          "from": "Character catalog",
+          "raise": "Dataset identity remains consistent between collection and detail."
+        },
+        {
+          "from": "Botanical folio",
+          "raise": "Comparison panels use identical scale and stable alignment."
+        },
+        {
+          "from": "Star atlas",
+          "raise": "Working content dominates its surrounding navigation."
+        },
+        {
+          "from": "Type specimen",
+          "raise": "Title, controls and data have visibly distinct type roles."
+        }
+      ],
+      "comp": ".impeccable/mocks/decision/data-bench.png"
+    },
+    {
+      "id": "model-pick",
+      "label": "Open catalog",
+      "kicker": "B",
+      "lineage": "Laboratory working sheets and collection indexes",
+      "thesis": "The dataset collection and its selected table share one open working sheet.",
+      "palette": [
+        "#F2F4F7",
+        "#FFFFFF",
+        "#26313B",
+        "#176D63"
+      ],
+      "materials": [
+        "light neutral navigation",
+        "open table layout",
+        "clear section spacing"
+      ],
+      "viewport": "A broad dataset catalog above the selected preview, with quiet navigation and visible actions.",
+      "risk": "Its familiar structure depends on precise typography and spacing to feel distinctive.",
+      "comp": ".impeccable/mocks/decision/open-catalog.png"
+    },
+    {
+      "id": "challenger-board",
+      "label": "Operations board",
+      "kicker": "C",
+      "verdict": "competitive",
+      "lineage": "Stable ranked boards and segmented operational records",
+      "thesis": "A table-first board makes dataset identity and version context immediately scannable.",
+      "palette": [
+        "#FFFFFF",
+        "#E6ECF2",
+        "#34485E",
+        "#186F63"
+      ],
+      "materials": [
+        "tabular records",
+        "compact navigation rail",
+        "segmented dataset header"
+      ],
+      "viewport": "Horizontal workspace navigation above a generous data browser and selected-table preview.",
+      "case": "Strong product clarity; the board is less familiar for exploratory analysis than the workbench.",
+      "risk": "Operational density can overpower occasional users.",
+      "comp": ".impeccable/mocks/decision/operations-board.png"
+    },
+    {
+      "id": "declined-monochrome",
+      "label": "Monochrome product system",
+      "verdict": "declined",
+      "thesis": "A claim-and-proof sequence has weaker task fit than a working data pane.",
+      "palette": [
+        "#FFFFFF",
+        "#292E35",
+        "#126E60"
+      ],
+      "materials": [
+        "translated visual discipline"
+      ],
+      "viewport": "Retained as a discipline within the workbench rather than a separate product metaphor.",
+      "risk": "Literal translation obscures data work.",
+      "case": "A claim-and-proof sequence has weaker task fit than a working data pane.",
+      "kept": "Contrast and typographic hierarchy."
+    },
+    {
+      "id": "declined-character",
+      "label": "Character catalog",
+      "verdict": "declined",
+      "thesis": "Mascot-led navigation weakens data-task recognition and clarity.",
+      "palette": [
+        "#ECE8F4",
+        "#FFFFFF",
+        "#5A4A78"
+      ],
+      "materials": [
+        "translated visual discipline"
+      ],
+      "viewport": "Retained as a discipline within the workbench rather than a separate product metaphor.",
+      "risk": "Literal translation obscures data work.",
+      "case": "Mascot-led navigation weakens data-task recognition and clarity.",
+      "kept": "Consistent object identity."
+    },
+    {
+      "id": "declined-folio",
+      "label": "Botanical folio",
+      "verdict": "declined",
+      "thesis": "Life-stage plates obscure dataset inspection and SQL operations.",
+      "palette": [
+        "#F0EBDD",
+        "#526452",
+        "#6B4438"
+      ],
+      "materials": [
+        "translated visual discipline"
+      ],
+      "viewport": "Retained as a discipline within the workbench rather than a separate product metaphor.",
+      "risk": "Literal translation obscures data work.",
+      "case": "Life-stage plates obscure dataset inspection and SQL operations.",
+      "kept": "Registered comparison scale."
+    },
+    {
+      "id": "declined-atlas",
+      "label": "Star atlas",
+      "verdict": "declined",
+      "thesis": "Spatial star fields cannot expose actual rows as clearly as a data pane.",
+      "palette": [
+        "#1F3044",
+        "#EDF3F7",
+        "#BB844C"
+      ],
+      "materials": [
+        "translated visual discipline"
+      ],
+      "viewport": "Retained as a discipline within the workbench rather than a separate product metaphor.",
+      "risk": "Literal translation obscures data work.",
+      "case": "Spatial star fields cannot expose actual rows as clearly as a data pane.",
+      "kept": "Content-to-navigation proportion."
+    },
+    {
+      "id": "declined-specimen",
+      "label": "Type specimen",
+      "verdict": "declined",
+      "thesis": "A glyph grid has weaker audience identification and product clarity.",
+      "palette": [
+        "#FFFFFF",
+        "#252B34",
+        "#126E60"
+      ],
+      "materials": [
+        "translated visual discipline"
+      ],
+      "viewport": "Retained as a discipline within the workbench rather than a separate product metaphor.",
+      "risk": "Literal translation obscures data work.",
+      "case": "A glyph grid has weaker audience identification and product clarity.",
+      "kept": "An intentional type hierarchy."
+    }
+  ],
+  "reroll": {
+    "registers": [
+      "safer",
+      "bolder"
+    ]
+  },
+  "buildPath": {
+    "value": "comp",
+    "toggle": true
+  },
+  "canon": true,
+  "canonCard": {
+    "label": "Familiar data-tool layout",
+    "thesis": "A conventional sidebar, dataset browser and table, executed with consistent hierarchy.",
+    "palette": [
+      "#FFFFFF",
+      "#F1F5F8",
+      "#334155",
+      "#126E60"
+    ],
+    "materials": [
+      "neutral panels",
+      "standard toolbars"
+    ],
+    "viewport": "Traditional left navigation and split data browser.",
+    "risk": "Deliberately familiar rather than visually distinctive.",
+    "comp": ".impeccable/mocks/decision/familiar-layout.png"
+  },
+  "steer": true,
+  "status": "superseded",
+  "outcome": "The oversized pane direction was rejected. The user approved .impeccable/mocks/compact-workspace.png with the existing sidebar groups retained."
+}

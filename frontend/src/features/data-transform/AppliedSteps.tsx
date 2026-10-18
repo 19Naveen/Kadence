@@ -1,4 +1,4 @@
-import { CircleAlert, LoaderCircle, Plus, Settings2, X } from "lucide-react";
+import { CircleAlert, LoaderCircle, PanelRightClose, Plus, Settings2, X } from "lucide-react";
 import { cn } from "../../lib/cn";
 import { formatCount } from "../../lib/format";
 import { OPS, stepLabel, type Table } from "../../lib/transforms/transforms";
@@ -15,10 +15,12 @@ interface AppliedStepsProps {
   onEdit: (index: number) => void;
   onRemove: (index: number) => void;
   onAdd: () => void;
+  /** Collapse the pane to a rail (desktop only; the mobile drawer omits it). */
+  onCollapse?: () => void;
 }
 
 /** Power Query-style "Applied steps": what was done, in order, and what each step changed. */
-export function AppliedSteps({ sourceName, src, steps, snapshots, viewIndex, datasetName, onView, onEdit, onRemove, onAdd }: AppliedStepsProps) {
+export function AppliedSteps({ sourceName, src, steps, snapshots, viewIndex, datasetName, onView, onEdit, onRemove, onAdd, onCollapse }: AppliedStepsProps) {
   const sizeAt = (i: number) => {
     const t = i < 0 ? src : snapshots[i]?.table;
     return t ? { rows: t.rows.length, cols: t.columns.length } : null;
@@ -28,7 +30,10 @@ export function AppliedSteps({ sourceName, src, steps, snapshots, viewIndex, dat
     <section aria-label="Applied steps" className="flex h-full flex-col">
       <div className="flex h-10 items-center justify-between border-b border-border px-3">
         <h2 className="text-[13px] font-semibold">Applied steps</h2>
-        <button className="btn-icon size-7" onClick={onAdd} aria-label="Add step" title="Add step (Ctrl K)"><Plus size={15} /></button>
+        <span className="flex">
+          <button className="btn-icon size-7" onClick={onAdd} aria-label="Add step" title="Add step (Ctrl K)"><Plus size={15} /></button>
+          {onCollapse && <button className="btn-icon size-7 max-lg:hidden" onClick={onCollapse} aria-label="Hide applied steps" title="Hide applied steps"><PanelRightClose size={15} /></button>}
+        </span>
       </div>
       <ol className="min-h-0 flex-1 overflow-y-auto py-1">
         <StepRow
@@ -61,12 +66,12 @@ export function AppliedSteps({ sourceName, src, steps, snapshots, viewIndex, dat
             />
           );
         })}
+        {steps.length === 0 && (
+          <li className="px-4 py-2 text-xs leading-relaxed text-text-tertiary">
+            No steps yet. Click a column header for its menu, use the ribbon, or press <span className="kbd">Ctrl K</span>.
+          </li>
+        )}
       </ol>
-      {steps.length === 0 && (
-        <p className="border-t border-border px-3 py-3 text-xs text-text-tertiary">
-          No steps yet. Use the ribbon above, a column header menu, or Ctrl K.
-        </p>
-      )}
     </section>
   );
 }

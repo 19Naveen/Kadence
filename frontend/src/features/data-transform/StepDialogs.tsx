@@ -48,7 +48,7 @@ export function StepDialog({ op, initial, input, editing, onClose, onSubmit, aut
       footer={
         <>
           <button className="btn btn-ghost" onClick={onClose}>Cancel</button>
-          <button className="btn btn-primary" disabled={!ok} onClick={() => onSubmit(params)}>{editing ? "Save" : "OK"}</button>
+          <button className="btn btn-primary" disabled={!ok} onClick={() => onSubmit(params)}>{editing ? "Save" : "Add step"}</button>
         </>
       }
     >
@@ -177,13 +177,13 @@ export function MergeDialog({ initial, input, editing, onClose, onSubmit, datase
       open
       size="xl"
       onClose={onClose}
-      title="Merge with another dataset"
+      title="Join another dataset"
       description="Add columns from another dataset by matching rows on a key. Select the matching column in each table."
       footer={
         <>
           <span className="mr-auto text-xs text-text-tertiary">Preview uses the first {formatCount(input.rows.length)} rows of this dataset.</span>
           <button className="btn btn-ghost" onClick={onClose}>Cancel</button>
-          <button className="btn btn-primary" disabled={!ready} onClick={() => onSubmit(params)}>{editing ? "Save" : "OK"}</button>
+          <button className="btn btn-primary" disabled={!ready} onClick={() => onSubmit(params)}>{editing ? "Save" : "Join"}</button>
         </>
       }
     >
@@ -198,7 +198,7 @@ export function MergeDialog({ initial, input, editing, onClose, onSubmit, datase
 
         <section className="space-y-1.5">
           <div className="grid gap-3 sm:grid-cols-[minmax(0,320px)_1fr] sm:items-end">
-            <DatasetSelect id="merge-dataset" label="Merge with" value={datasetId} datasets={datasets} onChange={(v) => setParams((p) => ({ ...p, dataset_id: v, right_on: "" }))} />
+            <DatasetSelect id="merge-dataset" label="Join with" value={datasetId} datasets={datasets} onChange={(v) => setParams((p) => ({ ...p, dataset_id: v, right_on: "" }))} />
             {other.table && (
               <span className="pb-2 text-right text-xs text-text-tertiary">{rightKey ? <>Matching on <span className="font-mono text-text">{rightKey}</span></> : "Select a column"}</span>
             )}
@@ -292,7 +292,7 @@ export function AppendDialog({ initial, input, editing, onClose, onSubmit, datas
       footer={
         <>
           <button className="btn btn-ghost" onClick={onClose}>Cancel</button>
-          <button className="btn btn-primary" disabled={!draft || !!draft.error} onClick={() => onSubmit(params)}>{editing ? "Save" : "OK"}</button>
+          <button className="btn btn-primary" disabled={!draft || !!draft.error} onClick={() => onSubmit(params)}>{editing ? "Save" : "Append"}</button>
         </>
       }
     >

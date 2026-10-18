@@ -291,7 +291,7 @@ PENDING (awaiting schema resolution) → user calls /resolve → RUNNING → SUC
 | POST | `/jobs/combine` | Yes | Ad-hoc combine of one or more already-imported datasets — no fresh import required. Builds an `IngestionJob` whose `staging_path` is the primary dataset's latest version file instead of an upload, then reuses `run_ingestion_pipeline` unmodified. Result is saved as a new dataset (`new_dataset_name`) or a new version of an existing one (`target_dataset_id`) — exactly one must be provided. The job's `source_config` records `_transforms` and `_primary_dataset_id` (the base), which lineage and rebuilds read. |
 | POST | `/datasets/{dataset_id}/rebuild?workspace_id=` | Yes | 202 → `IngestionJobResponse`. Re-runs a model's recipe (`_primary_dataset_id` + `_transforms` from its latest successful job) on the latest versions of its inputs, saved as a new version of the same dataset via `create_combine_job` (same ownership checks + Celery dispatch as `/jobs/combine`). 400 when the dataset is not a model, its base was never recorded (combined before this field existed), its base is itself, its base was deleted, or its saved steps no longer validate. |
 | POST | `/jobs/{job_id}/resolve` | Yes | Resolve a schema diff: submit mapping rules **or** `accept_new_schema`, then re-dispatch |
-| GET | `/datasets` | Yes | List datasets in a workspace (with version count + latest stats) |
+| GET | `/datasets` | Yes | List datasets in a workspace (with version count + latest stats). `is_model` is true when the latest successful job was built from other datasets (recorded base, or a join / append step — same `is_model()` as the lineage graph). |
 | DELETE | `/datasets/{dataset_id}` | Yes | Delete dataset + versions + MinIO objects |
 | GET | `/datasets/{dataset_id}/versions` | Yes | List all versions |
 | GET | `/datasets/{dataset_id}/schema` | Yes | Get latest schema and diff |
@@ -573,6 +573,11 @@ celery -A celery_app worker --loglevel=info
 ---
 
 ## Changelog
+
+### 2026-10-18 — Dataset list flags models; join op label
+
+- `GET /data-ingest/datasets` returns `is_model` so the UI can show models as models instead of by their storage format (Parquet). Covered by `test_dataset_list_flags_models`.
+- The `join` op's catalog label is now "Join" (was "Join Dataset"), matching the frontend wording.
 
 ### 2026-10-18 — Models screen: recorded base, lineage graph, rebuild
 

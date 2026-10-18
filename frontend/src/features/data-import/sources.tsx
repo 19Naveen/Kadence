@@ -1,4 +1,4 @@
-import { Database, FileSpreadsheet } from "lucide-react";
+import { Blocks, Database, FileSpreadsheet } from "lucide-react";
 import { isFileSource, latestSchema, type DbSourceType } from "../../lib/api/ingest";
 import { suggestJoinKeys } from "../../lib/transforms/joinKeys";
 import type { StudioLaunch } from "../data-transform/launch";
@@ -21,8 +21,13 @@ export function sourceLabel(type: string) {
   return SOURCE_LABEL[type] ?? type;
 }
 
-export function SourceIcon({ type, className }: { type: string; className?: string }) {
-  const Icon = isFileSource(type) ? FileSpreadsheet : Database;
+/** "Model" for datasets built from others; otherwise where the data came from. */
+export function datasetLabel(ds: { source_type: string; is_model?: boolean }) {
+  return ds.is_model ? "Model" : sourceLabel(ds.source_type);
+}
+
+export function SourceIcon({ type, model, className }: { type: string; model?: boolean; className?: string }) {
+  const Icon = model ? Blocks : isFileSource(type) ? FileSpreadsheet : Database;
   return <Icon size={16} strokeWidth={1.75} className={className} aria-hidden />;
 }
 

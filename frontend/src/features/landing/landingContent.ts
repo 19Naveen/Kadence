@@ -8,11 +8,6 @@ export interface Feature {
   soon?: boolean;
 }
 
-export interface Step {
-  title: string;
-  description: string;
-}
-
 export const features: Feature[] = [
   {
     Icon: Database,
@@ -45,26 +40,7 @@ export const features: Feature[] = [
   {
     Icon: FlaskConical,
     title: "Machine learning",
-    description: "AutoML, model training and predictions are on the roadmap. The pages are there to preview the flow.",
+    description: "AutoML, model training and predictions are being built. You can already preview the screens.",
     soon: true,
-  },
-];
-
-export const steps: Step[] = [
-  {
-    title: "Bring in your data",
-    description: "Upload a file or connect a database. Each import is saved as a new, versioned dataset.",
-  },
-  {
-    title: "Review and shape",
-    description: "Use Pipeline Studio to filter, join, group and add columns, checking a live preview as you go.",
-  },
-  {
-    title: "Ask with SQL",
-    description: "Query the latest version of your datasets in Query Studio.",
-  },
-  {
-    title: "Chart the results",
-    description: "Turn a dataset into quick charts to see what it shows.",
   },
 ];

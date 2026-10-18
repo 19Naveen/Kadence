@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
-import { Link } from "react-router-dom";
-import { ArrowUp, Check, ChevronDown, Copy, Database, LoaderCircle, Pencil, SquarePen, TriangleAlert } from "lucide-react";
+import { Link, useLocation } from "react-router-dom";
+import { ArrowUp, Check, ChevronDown, Copy, Database, LoaderCircle, PanelRightClose, PanelRightOpen, Pencil, SquarePen, TriangleAlert } from "lucide-react";
 import { PageLoading } from "../../components/shared/PageLoading";
 import { useDatasets, useQueryApi, type DatasetSummary, type QueryResult } from "../../lib/hooks/useDatasets";
 import { formatCount, plural } from "../../lib/format";
+import { TypeGlyph } from "../data-transform/StepFields";
 
 const ROW_LIMIT = 1000;
 const NUMERIC_TYPE = /int|decimal|numeric|float|double|real|hugeint/i;
@@ -28,6 +29,45 @@ interface Example {
 }
 
 const quote = (col: string) => `"${col.replace(/"/g, '""')}"`;
+/** Plain identifiers go in bare; anything else is quoted. */
+const ident = (col: string) => (/^[a-z_][a-z0-9_]*$/.test(col) ? col : quote(col));
+const COLUMNS_KEY = "kadence.query.columns.hidden";
+
+/** Columns of the selected dataset; clicking one inserts it into the editor. */
+function ColumnsPanel({ name, rows, schema, onInsert, onHide }: {
+  name?: string; rows?: number | null; schema: Record<string, string>; onInsert: (text: string) => void; onHide: () => void;
+}) {
+  const cols = Object.entries(schema);
+  return (
+    <aside aria-label="Columns" className="hidden w-64 shrink-0 flex-col border-l border-border bg-surface lg:flex">
+      <div className="flex h-10 items-center justify-between border-b border-border px-3">
+        <h2 className="text-[13px] font-semibold">Columns</h2>
+        <button className="btn-icon size-7" onClick={onHide} aria-label="Hide columns" title="Hide columns"><PanelRightClose size={15} /></button>
+      </div>
+      <div className="border-b border-border-subtle px-3 py-2 text-xs text-text-secondary">
+        <span className="font-mono text-text">dataset</span> = {name ?? "…"}
+        {rows != null && <span className="tabular"> · {formatCount(rows)} rows</span>}
+      </div>
+      <ul className="min-h-0 flex-1 overflow-y-auto p-1.5">
+        {cols.length === 0 && <li className="px-2 py-2 text-xs text-text-tertiary">Loading columns…</li>}
+        {cols.map(([col, type]) => (
+          <li key={col}>
+            <button
+              type="button"
+              onClick={() => onInsert(ident(col))}
+              title={`Insert ${col}`}
+              className="flex w-full items-center gap-1.5 rounded-md px-1.5 py-1 text-left font-mono text-[12.5px] hover:bg-surface-2"
+            >
+              <TypeGlyph type={type} />
+              <span className="truncate">{col}</span>
+            </button>
+          </li>
+        ))}
+      </ul>
+      <p className="border-t border-border-subtle px-3 py-2 text-xs text-text-tertiary">Click a column to insert it at the cursor.</p>
+    </aside>
+  );
+}
 const alias = (col: string) => col.toLowerCase().replace(/\W+/g, "_").replace(/^_|_$/g, "") || "value";
 
 function cellText(cell: unknown): string {
@@ -208,13 +248,22 @@ export function QueryStudioPage() {
   const { datasets, loading: datasetsLoading } = useDatasets();
   const { execute, preview } = useQueryApi();
 
-  const [selectedId, setSelectedId] = useState("");
+  const location = useLocation();
+  // Callers can preselect a dataset with <Link state={{ datasetId }}>.
+  const [selectedId, setSelectedId] = useState(() => (location.state as { datasetId?: string } | null)?.datasetId ?? "");
   const [turns, setTurns] = useState<Turn[]>([]);
   const [input, setInput] = useState("");
   const [schema, setSchema] = useState<Record<string, string>>({});
   const [announcement, setAnnouncement] = useState("");
   const scrollRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
+  const [columnsHidden, setColumnsHidden] = useState(() => {
+    try { return localStorage.getItem(COLUMNS_KEY) === "1"; } catch { return false; }
+  });
+  const toggleColumns = () => setColumnsHidden((h) => {
+    try { localStorage.setItem(COLUMNS_KEY, h ? "0" : "1"); } catch { /* storage unavailable */ }
+    return !h;
+  });
 
   const selected = datasets.find((d) => d.id === selectedId);
   const isRunning = turns.some((t) => t.status === "running");
@@ -231,7 +280,8 @@ export function QueryStudioPage() {
     if (!selectedId) return;
     let cancelled = false;
     preview(selectedId, 20)
-      .then((p) => { if (!cancelled) setSchema(p.dataset_schema); })
+      // Keyed in table order so the Columns panel lists them as the dataset does.
+      .then((p) => { if (!cancelled) setSchema(Object.fromEntries(p.columns.map((c) => [c, p.dataset_schema[c] ?? "string"]))); })
       .catch(() => { /* examples fall back to generic SQL */ });
     return () => { cancelled = true; };
   }, [selectedId, preview]);
@@ -253,6 +303,15 @@ export function QueryStudioPage() {
   }, [input, datasetsLoading]);
 
   const focusInput = () => requestAnimationFrame(() => inputRef.current?.focus());
+
+  function insertAtCursor(text: string) {
+    const el = inputRef.current;
+    const start = el?.selectionStart ?? input.length;
+    const end = el?.selectionEnd ?? input.length;
+    const next = input.slice(0, start) + text + input.slice(end);
+    setInput(next);
+    requestAnimationFrame(() => { el?.focus(); el?.setSelectionRange(start + text.length, start + text.length); });
+  }
 
   const handleRun = useCallback(async () => {
     const sql = input.trim();
@@ -317,89 +376,101 @@ export function QueryStudioPage() {
     );
   } else {
     body = (
-      <>
-        <div ref={scrollRef} className="min-h-0 flex-1 overflow-y-auto">
-          <div className="mx-auto flex min-h-full w-full max-w-3xl flex-col px-4 sm:px-6">
-            {turns.length === 0 ? (
-              <div className="my-auto py-10">
-                <h2 className="text-xl font-semibold">Ask {selected?.name ?? "a dataset"} with SQL</h2>
-                <p className="mt-1.5 text-[13px] text-text-secondary">
-                  Query the <code className="rounded bg-surface-2 px-1 text-[12.5px] text-text">dataset</code> view, which always points at the latest version.
-                  Read-only: one SELECT per run.
-                </p>
-                <ul className="mt-6 divide-y divide-border overflow-hidden rounded-lg border border-border bg-surface">
-                  {examples.map((ex) => (
-                    <li key={ex.sql}>
-                      <button
-                        type="button"
-                        onClick={() => { setInput(ex.sql); focusInput(); }}
-                        className="block w-full px-3.5 py-2.5 text-left transition-colors hover:bg-surface-2 focus-visible:-outline-offset-2"
-                      >
-                        <span className="block text-[13px] text-text">{ex.label}</span>
-                        <span className="mt-0.5 block truncate font-mono text-xs text-text-tertiary">{ex.sql.replace(/\n/g, " ")}</span>
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ) : (
-              <div className="divide-y divide-border-subtle">
-                {turns.map((t) => <TurnView key={t.id} turn={t} onEdit={editTurn} />)}
-              </div>
-            )}
+      <div className="flex min-h-0 flex-1">
+        <div className="flex min-w-0 flex-1 flex-col">
+          <div ref={scrollRef} className="min-h-0 flex-1 overflow-y-auto">
+            <div className="mx-auto flex min-h-full w-full max-w-none flex-col px-4 sm:px-6">
+              {turns.length === 0 ? (
+                <div className="my-auto py-10">
+                  <h2 className="text-xl font-semibold">Query {selected?.name ?? "a dataset"} with SQL</h2>
+                  <p className="mt-1.5 text-[13px] text-text-secondary">
+                    Query the <code className="rounded bg-surface-2 px-1 text-[12.5px] text-text">dataset</code> view, which always points at the latest version.
+                    Read-only: one SELECT per run.
+                  </p>
+                  <ul className="mt-6 divide-y divide-border overflow-hidden rounded-lg border border-border bg-surface">
+                    {examples.map((ex) => (
+                      <li key={ex.sql}>
+                        <button
+                          type="button"
+                          onClick={() => { setInput(ex.sql); focusInput(); }}
+                          className="block w-full px-3.5 py-2.5 text-left transition-colors hover:bg-surface-2 focus-visible:-outline-offset-2"
+                        >
+                          <span className="block text-[13px] text-text">{ex.label}</span>
+                          <span className="mt-0.5 block truncate font-mono text-xs text-text-tertiary">{ex.sql.replace(/\n/g, " ")}</span>
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ) : (
+                <div className="divide-y divide-border-subtle">
+                  {turns.map((t) => <TurnView key={t.id} turn={t} onEdit={editTurn} />)}
+                </div>
+              )}
+            </div>
           </div>
-        </div>
 
-        <div className="shrink-0 px-4 pb-3 sm:px-6">
-          <div className="mx-auto w-full max-w-3xl">
-            <div className="rounded-lg border border-border bg-surface shadow-soft-sm transition-colors focus-within:border-text-tertiary/50">
-              <textarea
-                ref={inputRef}
-                aria-label="SQL query"
-                rows={2}
-                spellCheck={false}
-                autoFocus
-                className="block w-full resize-none bg-transparent px-3.5 pt-3 pb-1 font-mono text-[13px] leading-5 text-text placeholder:text-text-tertiary focus:outline-none"
-                placeholder="SELECT * FROM dataset LIMIT 20"
-                value={input}
-                onChange={(e) => setInput(e.target.value)}
-                onKeyDown={onKeyDown}
-              />
-              <div className="flex items-center justify-between gap-2 px-1.5 pb-1.5">
-                <DatasetPicker datasets={datasets} value={selectedId} onChange={setSelectedId} />
-                <div className="flex shrink-0 items-center gap-2.5">
-                  <span className="hidden items-center gap-1 text-xs text-text-tertiary sm:inline-flex">
-                    <kbd className="kbd">{MOD_KEY}</kbd><kbd className="kbd">⏎</kbd> to run
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => void handleRun()}
-                    disabled={!canRun}
-                    aria-label="Run query"
-                    title="Run query"
-                    className="btn btn-primary size-8 px-0"
-                  >
-                    {isRunning ? <LoaderCircle size={16} className="animate-spin" /> : <ArrowUp size={16} />}
-                  </button>
+          <div className="shrink-0 px-4 pb-3 sm:px-6">
+            <div className="mx-auto w-full max-w-none">
+              <div className="rounded-lg border border-border bg-surface shadow-soft-sm transition-colors focus-within:border-text-tertiary/50">
+                <textarea
+                  ref={inputRef}
+                  aria-label="SQL query"
+                  rows={2}
+                  spellCheck={false}
+                  autoFocus
+                  className="block w-full resize-none bg-transparent px-3.5 pt-3 pb-1 font-mono text-[13px] leading-5 text-text placeholder:text-text-tertiary focus:outline-none"
+                  placeholder="SELECT * FROM dataset LIMIT 20"
+                  value={input}
+                  onChange={(e) => setInput(e.target.value)}
+                  onKeyDown={onKeyDown}
+                />
+                <div className="flex items-center justify-between gap-2 px-1.5 pb-1.5">
+                  <DatasetPicker datasets={datasets} value={selectedId} onChange={setSelectedId} />
+                  <div className="flex shrink-0 items-center gap-2.5">
+                    <span className="hidden items-center gap-1 text-xs text-text-tertiary sm:inline-flex">
+                      <kbd className="kbd">{MOD_KEY}</kbd><kbd className="kbd">⏎</kbd> to run
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => void handleRun()}
+                      disabled={!canRun}
+                      aria-label="Run query"
+                      title="Run query"
+                      className="btn btn-primary size-8 px-0"
+                    >
+                      {isRunning ? <LoaderCircle size={16} className="animate-spin" /> : <ArrowUp size={16} />}
+                    </button>
+                  </div>
                 </div>
               </div>
+              <p className="mt-1.5 text-center text-2xs text-text-tertiary">
+                Read-only · single SELECT · up to {formatCount(ROW_LIMIT)} rows per run
+              </p>
             </div>
-            <p className="mt-1.5 text-center text-2xs text-text-tertiary">
-              Read-only · single SELECT · up to {formatCount(ROW_LIMIT)} rows per run
-            </p>
           </div>
         </div>
-      </>
+        {!columnsHidden && (
+          <ColumnsPanel name={selected?.name} rows={selected?.latest_row_count} schema={schema} onInsert={insertAtCursor} onHide={toggleColumns} />
+        )}
+      </div>
     );
   }
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <header className="flex h-12 shrink-0 items-center justify-between gap-3 border-b border-border bg-surface px-4 sm:px-6">
-        <h1 className="text-[15px] font-semibold">Query Studio</h1>
-        <button type="button" onClick={newQuery} disabled={turns.length === 0 && !input} className="btn btn-ghost btn-sm">
-          <SquarePen size={14} /> New query
-        </button>
+      <header className="workbench-header justify-between">
+        <h1 className="workbench-title">Query Studio</h1>
+        <span className="flex items-center gap-1">
+          <button type="button" onClick={newQuery} disabled={turns.length === 0 && !input} className="btn btn-ghost btn-sm">
+            <SquarePen size={14} /> New query
+          </button>
+          {columnsHidden && datasets.length > 0 && (
+            <button type="button" onClick={toggleColumns} className="btn btn-ghost btn-sm hidden lg:inline-flex">
+              <PanelRightOpen size={14} /> Columns
+            </button>
+          )}
+        </span>
       </header>
       <p className="sr-only" aria-live="polite">{announcement}</p>
       {body}

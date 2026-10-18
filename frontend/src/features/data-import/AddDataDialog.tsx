@@ -60,7 +60,7 @@ export function AddDataDialog({
   const [error, setError] = useState(initial.error);
   const [busy, setBusy] = useState(false);
 
-  const fileDatasets = datasets.filter((d) => isFileSource(d.source_type) && d.version_count > 0);
+  const fileDatasets = datasets.filter((d) => !d.is_model && isFileSource(d.source_type) && d.version_count > 0);
   const [destination, setDestination] = useState<"new" | "existing">(target ? "existing" : "new");
   const [existingId, setExistingId] = useState(target?.id ?? fileDatasets[0]?.id ?? "");
   const [joinAfter, setJoinAfter] = useState(false);

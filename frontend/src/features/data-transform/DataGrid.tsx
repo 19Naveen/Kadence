@@ -72,9 +72,22 @@ export function DataGrid({ table, previousColumns, selectedColumn, onSelectColum
 
   const rows = table.rows.slice(0, maxRows);
   const prev = previousColumns ? new Set(previousColumns) : null;
+  const isNewAt = (ci: number) => !!prev && !prev.has(table.columns[ci]?.name);
+
+  // Bring a step's new columns into view (a join usually adds them past the right edge).
+  const tableRef = useRef<HTMLTableElement>(null);
+  const newKey = prev ? table.columns.filter((c) => !prev.has(c.name)).map((c) => c.name).join("|") : "";
+  useEffect(() => {
+    if (!newKey) return;
+    const added = tableRef.current?.querySelectorAll("th[data-new]");
+    if (!added?.length) return;
+    // Last first, then first: shows them all when they fit, and always the first one.
+    added[added.length - 1].scrollIntoView({ block: "nearest", inline: "nearest" });
+    added[0].scrollIntoView({ block: "nearest", inline: "nearest" });
+  }, [newKey]);
 
   return (
-    <table className="w-max min-w-full border-separate border-spacing-0 text-[12.5px]">
+    <table ref={tableRef} className="w-max min-w-full border-separate border-spacing-0 text-[12.5px]">
       <thead>
         <tr>
           <th className="sticky left-0 top-0 z-20 w-11 border-b border-r border-border bg-surface-2" aria-label="Row number" />
@@ -86,11 +99,12 @@ export function DataGrid({ table, previousColumns, selectedColumn, onSelectColum
             return (
               <th
                 key={col.name + ci}
+                data-new={isNew || undefined}
                 onContextMenu={(e) => { e.preventDefault(); onSelectColumn(col.name); setMenu(col.name); }}
                 className={cn(
                   "sticky top-0 border-b border-r border-border p-0 text-left font-normal",
                   open ? "z-30" : "z-10",
-                  selected ? "bg-primary-muted" : "bg-surface-2",
+                  selected ? "bg-primary-muted" : isNew ? "bg-signal-muted" : "bg-surface-2",
                   isNew && "shadow-[inset_0_2px_0_hsl(var(--signal))]",
                 )}
               >
@@ -158,7 +172,7 @@ export function DataGrid({ table, previousColumns, selectedColumn, onSelectColum
                   key={ci}
                   className={cn(
                     "max-w-[320px] truncate border-b border-r border-border-subtle px-2 py-1 font-mono",
-                    selected ? "bg-primary-muted/40" : "group-hover:bg-surface-2/70",
+                    selected ? "bg-primary-muted/40" : isNewAt(ci) ? "bg-signal-muted/40" : "group-hover:bg-surface-2/70",
                     empty ? "italic text-text-tertiary" : "text-text",
                   )}
                 >

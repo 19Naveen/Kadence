@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { ChartColumn, ChevronRight, Database, FileSpreadsheet, SquareTerminal, Upload, Workflow } from "lucide-react";
+import { Blocks, ChartColumn, Database, FileSpreadsheet, SquareTerminal, Upload, Workflow } from "lucide-react";
 import { PageHeader } from "../../components/shared/PageHeader";
 import { useAuthContext } from "../../lib/context/AuthContext";
 import { useWorkspaceContext } from "../../lib/context/WorkspaceContext";
@@ -8,10 +8,10 @@ import { isFileSource } from "../../lib/api/ingest";
 import { formatCount, formatDate } from "../../lib/format";
 
 const ACTIONS = [
-  { to: "/app/data-import", Icon: Upload, title: "Bring in data", body: "Upload a CSV, Excel or Parquet file, or read a database table." },
-  { to: "/app/data-transform", Icon: Workflow, title: "Shape a dataset", body: "Clean, filter, join and summarize with a live preview." },
-  { to: "/app/query-studio", Icon: SquareTerminal, title: "Query with SQL", body: "Run read-only queries against the latest version." },
-  { to: "/app/eda-dashboards", Icon: ChartColumn, title: "Chart a column", body: "Build quick charts from any dataset." },
+  { to: "/app/data-import", Icon: Upload, title: "Bring in data", body: "Upload a file or read a table." },
+  { to: "/app/data-transform", Icon: Workflow, title: "Shape a dataset", body: "Clean, filter, join and summarise." },
+  { to: "/app/query-studio", Icon: SquareTerminal, title: "Query with SQL", body: "Ask questions of the latest version." },
+  { to: "/app/eda-dashboards", Icon: ChartColumn, title: "Chart a column", body: "See distributions and patterns." },
 ];
 
 function greeting(): string {
@@ -23,6 +23,7 @@ const SOURCE_LABELS: Record<string, string> = {
   csv: "CSV", xlsx: "Excel", parquet: "Parquet", postgres: "PostgreSQL", mysql: "MySQL", snowflake: "Snowflake", mssql: "SQL Server",
 };
 const sourceLabel = (s: string) => SOURCE_LABELS[s] ?? s.charAt(0).toUpperCase() + s.slice(1);
+
 
 export function HomePage() {
   const { user } = useAuthContext();
@@ -39,28 +40,27 @@ export function HomePage() {
       <PageHeader
         title={user ? `${greeting()}, ${user.username}` : greeting()}
         subtitle={activeWorkspace?.name}
-        actions={
-          <>
-            <Link to="/app/data-transform" className="btn btn-secondary">Open Pipeline Studio</Link>
-            <Link to="/app/data-import" className="btn btn-primary"><Upload size={14} /> Add data</Link>
-          </>
-        }
+        actions={<Link to="/app/data-import" className="btn btn-primary"><Upload size={14} /> Add data</Link>}
       />
 
       {!empty && (
-        <p className="-mt-2 mb-6 text-[13px] text-text-tertiary">
-          {loading ? "Loading…" : (
-            <>
-              <span className="tabular font-mono text-text-secondary">{formatCount(datasets.length)}</span> {datasets.length === 1 ? "dataset" : "datasets"}
-              {" · "}<span className="tabular font-mono text-text-secondary">{formatCount(totalRows)}</span> {totalRows === 1 ? "row" : "rows"}
-              {" · "}<span className="tabular font-mono text-text-secondary">{formatCount(totalVersions)}</span> {totalVersions === 1 ? "version" : "versions"}
-            </>
-          )}
-        </p>
+        <dl aria-label="Workspace summary" className="mb-6 flex flex-wrap gap-x-6 gap-y-2 border-b border-border pb-4 text-[13px]">
+          {[
+            ["Datasets", loading ? "–" : formatCount(datasets.length)],
+            ["Rows", loading ? "–" : formatCount(totalRows)],
+            ["Versions", loading ? "–" : formatCount(totalVersions)],
+            ["Last import", loading || !recent[0] ? "–" : formatDate(recent[0].created_at)],
+          ].map(([label, value]) => (
+            <div key={label} className="flex items-baseline gap-2">
+              <dt className="text-text-secondary">{label}</dt><dd className="tabular font-semibold">{value}</dd>
+            </div>
+          ))}
+        </dl>
       )}
 
+      <div className="grid items-start gap-8 xl:grid-cols-[minmax(0,1fr)_224px]">
       {empty ? (
-        <section className="rounded-lg border border-border bg-surface px-6 py-10 text-center">
+        <section className="rounded-lg border border-dashed border-border bg-surface px-6 py-10 text-center">
           <h2 className="text-base font-semibold">No datasets in {activeWorkspace?.name ?? "this workspace"} yet</h2>
           <p className="mx-auto mt-1 max-w-md text-[13px] text-text-secondary">
             Upload a CSV, Excel or Parquet file, or read a table from a database. You review the columns before anything is saved.
@@ -68,20 +68,20 @@ export function HomePage() {
           <Link to="/app/data-import" className="btn btn-primary mt-4"><Upload size={14} /> Add data</Link>
         </section>
       ) : (
-        <section aria-labelledby="recent-heading" className="mb-8">
+        <section aria-labelledby="recent-heading">
           <div className="mb-2 flex items-center justify-between">
-            <h2 id="recent-heading" className="text-sm font-semibold">Recent datasets</h2>
+            <h2 id="recent-heading" className="text-[15px] font-semibold">Recent datasets</h2>
             <Link to="/app/data-import" className="text-[13px] text-primary hover:underline">View all</Link>
           </div>
-          <div className="overflow-x-auto rounded-lg border border-border bg-surface">
+          <div className="overflow-x-auto rounded-md border border-border bg-surface">
             <table className="w-full text-[13px]">
               <thead>
-                <tr className="border-b border-border text-left text-xs text-text-tertiary">
+                <tr className="border-b border-border text-left text-xs text-text-secondary">
                   <th scope="col" className="px-4 py-2 font-medium">Name</th>
-                  <th scope="col" className="px-3 py-2 font-medium">Source</th>
+                  <th scope="col" className="hidden px-3 py-2 font-medium sm:table-cell">Source</th>
                   <th scope="col" className="px-3 py-2 text-right font-medium">Rows</th>
-                  <th scope="col" className="px-3 py-2 text-right font-medium">Versions</th>
-                  <th scope="col" className="px-3 py-2 font-medium">Created</th>
+                  <th scope="col" className="hidden px-3 py-2 text-right font-medium sm:table-cell">Versions</th>
+                  <th scope="col" className="hidden px-3 py-2 font-medium sm:table-cell">Created</th>
                   <th scope="col" className="px-3 py-2"><span className="sr-only">Actions</span></th>
                 </tr>
               </thead>
@@ -93,21 +93,23 @@ export function HomePage() {
                   <tr key={d.id} className="table-row last:border-0">
                     <td className="max-w-72 px-4 py-2">
                       <span className="flex items-center gap-2">
-                        {isFileSource(d.source_type)
+                        {d.is_model
+                          ? <Blocks size={14} className="shrink-0 text-text-tertiary" aria-hidden="true" />
+                          : isFileSource(d.source_type)
                           ? <FileSpreadsheet size={14} className="shrink-0 text-text-tertiary" aria-hidden="true" />
                           : <Database size={14} className="shrink-0 text-text-tertiary" aria-hidden="true" />}
                         <span className="truncate font-medium">{d.name}</span>
                       </span>
                     </td>
-                    <td className="px-3 py-2 text-text-secondary">{sourceLabel(d.source_type)}</td>
+                    <td className="hidden px-3 py-2 text-text-secondary sm:table-cell">{d.is_model ? "Model" : sourceLabel(d.source_type)}</td>
                     <td className="tabular px-3 py-2 text-right font-mono text-[12.5px]">{formatCount(d.latest_row_count)}</td>
-                    <td className="tabular px-3 py-2 text-right font-mono text-[12.5px]">{d.version_count}</td>
-                    <td className="tabular whitespace-nowrap px-3 py-2 text-text-secondary">{formatDate(d.created_at)}</td>
+                    <td className="tabular hidden px-3 py-2 text-right font-mono text-[12.5px] sm:table-cell">{d.version_count}</td>
+                    <td className="tabular hidden whitespace-nowrap px-3 py-2 text-text-secondary sm:table-cell">{formatDate(d.created_at)}</td>
                     <td className="whitespace-nowrap px-3 py-1.5 text-right">
                       <Link to="/app/data-transform" state={{ mode: "shape", datasetId: d.id }} className="btn btn-ghost btn-sm" aria-label={`Shape ${d.name} in Pipeline Studio`}>
                         Shape
                       </Link>
-                      <Link to="/app/query-studio" className="btn btn-ghost btn-sm" aria-label={`Query ${d.name} in Query Studio`}>
+                      <Link to="/app/query-studio" state={{ datasetId: d.id }} className="btn btn-ghost btn-sm" aria-label={`Query ${d.name} in Query Studio`}>
                         Query
                       </Link>
                     </td>
@@ -118,24 +120,23 @@ export function HomePage() {
           </div>
         </section>
       )}
-
-      <section aria-labelledby="start-heading" className={empty ? "mt-8" : undefined}>
-        <h2 id="start-heading" className="mb-2 text-sm font-semibold">Start something</h2>
-        <ul className="divide-y divide-border-subtle overflow-hidden rounded-lg border border-border bg-surface">
-          {ACTIONS.map(({ to, Icon, title, body }) => (
-            <li key={to}>
-              <Link to={to} className="group flex items-center gap-3 px-4 py-2.5 transition-colors hover:bg-surface-2 focus-visible:-outline-offset-2">
-                <Icon size={16} className="shrink-0 text-text-tertiary group-hover:text-text-secondary" aria-hidden="true" />
-                <span className="min-w-0 flex-1">
-                  <span className="block text-[13px] font-medium">{title}</span>
-                  <span className="block truncate text-xs text-text-tertiary">{body}</span>
-                </span>
-                <ChevronRight size={15} className="shrink-0 text-text-tertiary" aria-hidden="true" />
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </section>
+        <section aria-labelledby="tools-heading">
+          <h2 id="tools-heading" className="mb-2 text-[15px] font-semibold">Workspace tools</h2>
+          <ul className="divide-y divide-border">
+            {ACTIONS.map(({ to, Icon, title, body }) => (
+              <li key={to}>
+                <Link to={to} className="group flex items-start gap-3 rounded-md py-4 text-left transition-colors hover:text-primary">
+                  <Icon size={17} className="mt-0.5 shrink-0 text-text-secondary group-hover:text-primary" aria-hidden="true" />
+                  <span>
+                    <span className="block text-[13px] font-semibold">{title}</span>
+                    <span className="mt-1 block text-xs leading-5 text-text-secondary">{body}</span>
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      </div>
     </div>
   );
 }

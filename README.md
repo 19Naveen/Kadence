@@ -128,6 +128,13 @@ For full setup details see [backend/README.md](./backend/README.md) and [fronten
 
 ## Design Rules
 
+Product users, desktop workflows, and redesign constraints are recorded in
+[PRODUCT.md](./PRODUCT.md). Proposed visual changes are reviewed as mockups before
+implementation; the current revision is linked from the frontend design-system section.
+The approved desktop system is documented in [DESIGN.md](./DESIGN.md): compact
+workbench chrome, slate navigation with the existing lifecycle groups, and wide data
+surfaces with browsing and metadata available on demand.
+
 ### Must follow
 
 - Raw data is **never stored in a database**
@@ -212,6 +219,17 @@ For full setup details see [backend/README.md](./backend/README.md) and [fronten
 
 - FastAPI + JWT auth, PostgreSQL via SQLAlchemy 2.0, MinIO + RabbitMQ services
 - Switched to `uv` + `pyproject.toml`, Makefile for unified dev workflow
+
+### 2026-10-18 — Desktop product brief and visual review
+
+- Added `PRODUCT.md` to record the combined analyst and pipeline-engineer audience,
+  desktop scope, and mockup approval workflow for the visual redesign.
+
+### 2026-10-18 — Approved desktop visual system
+
+- Implemented the approved compact workspace with existing sidebar groups, wider data
+  previews and on-demand dataset browsing. Added `DESIGN.md` as the reusable visual
+  reference; frontend behavior and validation are detailed in `frontend/README.md`.
 
 ---
 

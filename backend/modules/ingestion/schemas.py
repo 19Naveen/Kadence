@@ -20,6 +20,8 @@ class DatasetResponse(BaseModel):
     version_count: int = 0
     latest_row_count: int | None = None
     latest_file_size: int | None = None
+    # Built from other datasets (a join / append / recorded base), not imported.
+    is_model: bool = False
 
     model_config = {"from_attributes": True}
 

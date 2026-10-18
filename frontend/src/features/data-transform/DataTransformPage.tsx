@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { ArrowLeft, Check, Database, ListOrdered, LoaderCircle, Redo2, Save, Undo2, Upload } from "lucide-react";
+import { ArrowLeft, Check, Database, ListOrdered, LoaderCircle, PanelRightOpen, Redo2, Save, Undo2, Upload } from "lucide-react";
 import { Dialog } from "../../components/shared/Dialog";
 import { cn } from "../../lib/cn";
 import { useWorkspaceContext } from "../../lib/context/WorkspaceContext";
@@ -11,7 +11,6 @@ import { formatCount, plural } from "../../lib/format";
 import { OPS, defaultParams, fetchOpsFromApi, toApiStep, type Table, type TransformParams } from "../../lib/transforms/transforms";
 import { AppliedSteps } from "./AppliedSteps";
 import { DataGrid, type QuickAction } from "./DataGrid";
-import { DatasetsPane } from "./DatasetsPane";
 import { Ribbon, type Command } from "./Ribbon";
 import { AppendDialog, MergeDialog, StepDialog } from "./StepDialogs";
 import { StepPalette } from "./StepPalette";
@@ -42,6 +41,8 @@ let stepSeq = 0;
 const newStep = (op: string, params: TransformParams): StepEntry => ({ id: `s${++stepSeq}`, op, params });
 const withColumn = (params: TransformParams, col: string): TransformParams =>
   Object.fromEntries(Object.entries(params).map(([k, v]) => [k, v === "$col" ? col : v]));
+
+const STEPS_KEY = "kadence.studio.steps.collapsed";
 
 export function DataTransformPage() {
   const location = useLocation();
@@ -101,7 +102,13 @@ export function DataTransformPage() {
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [stepsOpen, setStepsOpen] = useState(false); // small screens
   const [selectedColumn, setSelectedColumn] = useState<string | null>(null);
-  const [datasetsCollapsed, setDatasetsCollapsed] = useState(false);
+  const [stepsCollapsed, setStepsCollapsed] = useState(() => {
+    try { return localStorage.getItem(STEPS_KEY) === "1"; } catch { return false; }
+  });
+  const toggleSteps = () => setStepsCollapsed((c) => {
+    try { localStorage.setItem(STEPS_KEY, c ? "0" : "1"); } catch { /* storage unavailable */ }
+    return !c;
+  });
 
   // A preset (from "Join" in Data sources) opens its dialog so the keys can be checked.
   const presetOpened = useRef(false);
@@ -302,6 +309,7 @@ export function DataTransformPage() {
       onEdit={(i) => { setStepsOpen(false); openDialog(steps[i].op, null, i, { ...steps[i].params }); }}
       onRemove={(i) => commitSteps(steps.filter((_, j) => j !== i))}
       onAdd={() => setPaletteOpen(true)}
+      onCollapse={toggleSteps}
     />
   );
 
@@ -310,13 +318,28 @@ export function DataTransformPage() {
   return (
     <div className="flex min-h-0 flex-1 flex-col bg-surface">
       {/* Title bar */}
-      <header className="flex h-12 shrink-0 items-center gap-3 border-b border-border px-3">
+      <header className="workbench-header">
         {importMode && <Link to="/app/data-import" className="btn-icon" aria-label="Back to Data sources"><ArrowLeft size={16} /></Link>}
-        <div className="flex min-w-0 flex-1 items-baseline gap-2">
-          <h1 className="shrink-0 text-[15px] font-semibold">Pipeline Studio</h1>
-          <span className="truncate text-[13px] text-text-secondary">
-            {importMode ? <>Reviewing import · <span className="font-medium text-text">{currentName}</span></> : currentName}
-          </span>
+        <div className="flex min-w-0 flex-1 items-center gap-4">
+          <h1 className="workbench-title hidden sm:block">Pipeline Studio</h1>
+          {importMode ? (
+            <span className="truncate text-[13px] text-text-secondary">
+              Reviewing import · <span className="font-medium text-text">{currentName}</span>
+            </span>
+          ) : (
+            <label className="flex min-w-0 items-center gap-2">
+              <span className="shrink-0 text-xs text-text-secondary">Source dataset</span>
+              <select
+                className="input w-56 min-w-0"
+                value={datasetId}
+                onChange={(e) => requestSwitch(e.target.value)}
+                disabled={busy || datasetsLoading || srcLoading}
+              >
+                <option value="" disabled>Select a dataset</option>
+                {datasets.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
+              </select>
+            </label>
+          )}
         </div>
         <button className="btn btn-ghost btn-sm lg:hidden" onClick={() => setStepsOpen(true)}><ListOrdered size={14} /> Steps · {steps.length}</button>
         <button className="btn-icon" onClick={undo} disabled={!past.length || busy} aria-label="Undo" title="Undo (Ctrl Z)"><Undo2 size={15} /></button>
@@ -336,7 +359,7 @@ export function DataTransformPage() {
         )}
       </header>
 
-      <Ribbon selectedColumn={selectedColumn} disabled={!src || busy} onCommand={onCommand} onSearch={() => setPaletteOpen(true)} />
+      <Ribbon selectedColumn={selectedColumn} disabled={!src || busy} onCommand={onCommand} />
 
       {(saving || saveError) && (
         <div role={saveError ? "alert" : "status"} className={cn("flex items-center gap-2 border-b px-3 py-1.5 text-[13px]", saveError ? "border-danger/30 bg-danger-muted text-danger" : "border-primary/20 bg-primary-muted text-primary")}>
@@ -360,20 +383,6 @@ export function DataTransformPage() {
       )}
 
       <div className="flex min-h-0 flex-1">
-        <div className="hidden md:block">
-          <DatasetsPane
-            datasets={datasets}
-            currentId={datasetId}
-            importName={importMode ? currentName : undefined}
-            collapsed={datasetsCollapsed}
-            onToggle={() => setDatasetsCollapsed((c) => !c)}
-            onOpen={requestSwitch}
-            onMerge={(id) => openDialog("join", null, null, { dataset_id: id, left_on: "", right_on: "", how: "left" })}
-            onAppend={(id) => openDialog("append", null, null, { dataset_id: id })}
-            disabled={busy || !src}
-          />
-        </div>
-
         <section className="flex min-w-0 flex-1 flex-col" aria-label="Data preview">
           {/* Formula bar */}
           <div className="flex h-9 shrink-0 items-center gap-2 border-b border-border px-3">
@@ -423,7 +432,14 @@ export function DataTransformPage() {
           </footer>
         </section>
 
-        <aside className="hidden w-64 shrink-0 border-l border-border lg:block">{appliedSteps}</aside>
+        {stepsCollapsed ? (
+          <aside aria-label="Applied steps" className="hidden w-10 shrink-0 flex-col items-center gap-2 border-l border-border bg-surface-2 py-1.5 lg:flex">
+            <button className="btn-icon size-7" onClick={toggleSteps} aria-label="Show applied steps" title="Show applied steps"><PanelRightOpen size={15} /></button>
+            <span className="tabular flex size-5 items-center justify-center rounded-full bg-primary-muted text-[11px] font-semibold text-primary" title={plural(steps.length, "step")}>{steps.length}</span>
+          </aside>
+        ) : (
+          <aside className="hidden w-64 shrink-0 border-l border-border lg:block">{appliedSteps}</aside>
+        )}
       </div>
 
       <StepPalette open={paletteOpen} onClose={() => setPaletteOpen(false)} onPick={(op) => openDialog(op, selectedColumn)} />

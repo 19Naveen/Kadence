@@ -17,6 +17,15 @@ interface DialogProps {
   dismissible?: boolean;
 }
 
+let openDialogs = 0;
+let rootWasInert = false;
+
+function focusableIn(panel: HTMLElement | null) {
+  return Array.from(panel?.querySelectorAll<HTMLElement>(
+    'button:not(:disabled), a[href], input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex="0"]',
+  ) ?? []).filter((el) => el.getClientRects().length > 0);
+}
+
 export function Dialog({
   open, onClose, title, description, children, footer, variant = "center", size = "md", dismissible = true,
 }: DialogProps) {
@@ -26,13 +35,32 @@ export function Dialog({
   useEffect(() => {
     if (!open) return;
     returnFocus.current = document.activeElement as HTMLElement | null;
-    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape" && dismissible) onClose(); };
+    const root = document.getElementById("root");
+    if (openDialogs++ === 0 && root) { rootWasInert = root.inert; root.inert = true; }
+    const onKey = (e: KeyboardEvent) => {
+      // Only the frontmost dialog handles navigation when dialogs are stacked.
+      const dialogs = document.querySelectorAll('[role="dialog"]');
+      if (dialogs[dialogs.length - 1] !== panelRef.current) return;
+      if (e.key === "Escape" && dismissible) onClose();
+      if (e.key !== "Tab") return;
+      const items = focusableIn(panelRef.current);
+      const first = items[0];
+      const last = items[items.length - 1];
+      if (!first) { e.preventDefault(); panelRef.current?.focus(); }
+      else if (e.shiftKey && (document.activeElement === first || document.activeElement === panelRef.current)) {
+        e.preventDefault(); last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault(); first.focus();
+      }
+    };
     document.addEventListener("keydown", onKey);
     // Focus the first field, else the panel itself, so keyboard users land inside.
-    const first = panelRef.current?.querySelector<HTMLElement>("[autofocus], input, select, textarea, button:not([data-dialog-close])");
+    const items = focusableIn(panelRef.current);
+    const first = items.find((el) => el.matches("input, select, textarea")) ?? items[0];
     (first ?? panelRef.current)?.focus();
     return () => {
       document.removeEventListener("keydown", onKey);
+      if (--openDialogs === 0 && root) root.inert = rootWasInert;
       returnFocus.current?.focus?.();
     };
     // onClose identity changes every render; only (re)bind when opening

@@ -47,6 +47,7 @@ from modules.ingestion.service import (
     create_combine_job,
     create_ingestion_job,
     create_rebuild_job,
+    is_model,
     job_recipe,
     resolve_join_sources,
     resolve_schema_mapping,
@@ -393,6 +394,7 @@ async def list_datasets(
 ):
     assert_workspace_owned(db, workspace_id, owner_id=user["sub"])
     datasets = repo.list_datasets(db, workspace_id)
+    latest_jobs = {job.dataset_id: job for job in repo.list_success_jobs(db, [ds.id for ds in datasets])}  # oldest first
     result = []
     for ds in datasets:
         versions = repo.list_versions(db, ds.id)
@@ -408,6 +410,7 @@ async def list_datasets(
                 version_count=len(versions),
                 latest_row_count=latest.row_count if latest else None,
                 latest_file_size=latest.file_size if latest else None,
+                is_model=is_model(*job_recipe(latest_jobs.get(ds.id))),
             )
         )
     return result

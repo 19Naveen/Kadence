@@ -6,16 +6,16 @@ import { cn } from "../../lib/cn";
 import { useDatasets, type DatasetSummary } from "../../lib/hooks/useDatasets";
 import { useWorkspaceContext } from "../../lib/context/WorkspaceContext";
 import { deleteDataset, isFileSource } from "../../lib/api/ingest";
-import { formatCount, formatDate, plural } from "../../lib/format";
+import { formatCount, formatDate } from "../../lib/format";
 import type { StudioLaunch } from "../data-transform/launch";
 import { AddDataDialog, type AddDataStart } from "./AddDataDialog";
 import { DatasetDetail } from "./DatasetDetail";
 import { ACCEPTED_FILES, SourceIcon, joinLaunch } from "./sources";
 
-type SourceFilter = "all" | "files" | "databases";
+type SourceFilter = "all" | "files" | "databases" | "models";
 type Notice = { tone: "info" | "error"; text: string };
 
-const FILTERS: [SourceFilter, string][] = [["all", "All"], ["files", "Files"], ["databases", "Databases"]];
+const FILTERS: [SourceFilter, string][] = [["all", "All"], ["files", "Files"], ["databases", "Databases"], ["models", "Models"]];
 
 export function DataImportPage() {
   const navigate = useNavigate();
@@ -27,7 +27,7 @@ export function DataImportPage() {
   const [filter, setFilter] = useState<SourceFilter>("all");
   const [checked, setChecked] = useState<Set<string>>(new Set());
   const [activeId, setActiveId] = useState<string | null>(null);
-  const [showDetail, setShowDetail] = useState(false); // below lg the list and detail swap
+  const [browserOpen, setBrowserOpen] = useState(false);
   const [addData, setAddData] = useState<(AddDataStart & { key: number }) | null>(null);
   const [confirmDelete, setConfirmDelete] = useState<DatasetSummary[] | null>(null);
   const [notice, setNotice] = useState<Notice | null>(null);
@@ -36,11 +36,12 @@ export function DataImportPage() {
   const fileRef = useRef<HTMLInputElement>(null);
   const pickTarget = useRef<DatasetSummary | undefined>(undefined);
 
-  // Confirmation passed back from Pipeline Studio after an import/save.
+  // Route state: a confirmation from Pipeline Studio after an import/save, or the sidebar's "Add data".
   useEffect(() => {
-    const text = (location.state as { notice?: string } | null)?.notice;
-    if (!text) return;
-    setNotice({ tone: "info", text });
+    const state = location.state as { notice?: string; add?: boolean } | null;
+    if (!state?.notice && !state?.add) return;
+    if (state.notice) setNotice({ tone: "info", text: state.notice });
+    if (state.add) setAddData({ key: Date.now() });
     navigate(location.pathname, { replace: true, state: null });
   }, [location.state, location.pathname, navigate]);
 
@@ -55,14 +56,15 @@ export function DataImportPage() {
   const visible = useMemo(() => {
     const q = query.trim().toLowerCase();
     return datasets.filter((d) => {
-      if (filter === "files" && !isFileSource(d.source_type)) return false;
-      if (filter === "databases" && isFileSource(d.source_type)) return false;
+      if (filter === "models" && !d.is_model) return false;
+      if (filter === "files" && (d.is_model || !isFileSource(d.source_type))) return false;
+      if (filter === "databases" && (d.is_model || isFileSource(d.source_type))) return false;
       return !q || d.name.toLowerCase().includes(q);
     });
   }, [datasets, filter, query]);
 
   const active =
-    visible.find((d) => d.id === activeId) ?? visible.find((d) => d.version_count > 0) ?? visible[0] ?? null;
+    datasets.find((d) => d.id === activeId) ?? datasets.find((d) => d.version_count > 0) ?? datasets[0] ?? null;
   const checkedList = datasets.filter((d) => checked.has(d.id));
   const joinable = checkedList.length === 2 && checkedList.every((d) => d.version_count > 0);
 
@@ -89,7 +91,7 @@ export function DataImportPage() {
 
   function select(id: string) {
     setActiveId(id);
-    setShowDetail(true);
+    setBrowserOpen(false);
   }
 
   const openStudio = (launch: StudioLaunch) => navigate("/app/data-transform", { state: launch });
@@ -106,8 +108,9 @@ export function DataImportPage() {
     }
   }
 
-  const fileCount = datasets.filter((d) => isFileSource(d.source_type)).length;
-  const counts: Record<SourceFilter, number> = { all: datasets.length, files: fileCount, databases: datasets.length - fileCount };
+  const modelCount = datasets.filter((d) => d.is_model).length;
+  const fileCount = datasets.filter((d) => !d.is_model && isFileSource(d.source_type)).length;
+  const counts: Record<SourceFilter, number> = { all: datasets.length, files: fileCount, databases: datasets.length - fileCount - modelCount, models: modelCount };
   const empty = !loading && datasets.length === 0;
 
   return (
@@ -138,35 +141,10 @@ export function DataImportPage() {
         }}
       />
 
-      {/* Toolbar */}
-      <header className="flex h-12 shrink-0 items-center gap-3 border-b border-border bg-surface px-4">
-        <h1 className="text-[15px] font-semibold">Data sources</h1>
-        {!loading && <span className="tabular hidden text-[13px] text-text-tertiary sm:inline">{plural(datasets.length, "dataset")}</span>}
-        {datasets.length > 0 && (
-          <>
-            <label className="relative ml-2 min-w-0 max-w-64 flex-1">
-              <span className="sr-only">Search datasets</span>
-              <Search size={14} className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-text-tertiary" aria-hidden />
-              <input className="input pl-8" type="search" placeholder="Search" value={query} onChange={(e) => setQuery(e.target.value)} />
-            </label>
-            <div role="group" aria-label="Filter by source" className="hidden h-8 items-center rounded-md border border-border bg-surface-2 p-0.5 md:inline-flex">
-              {FILTERS.map(([key, label]) => (
-                <button
-                  key={key}
-                  aria-pressed={filter === key}
-                  onClick={() => setFilter(key)}
-                  className={cn(
-                    "h-full rounded px-2.5 text-[13px] font-medium transition-colors",
-                    filter === key ? "bg-surface text-text shadow-soft-sm" : "text-text-secondary hover:text-text",
-                  )}
-                >
-                  {label} <span className="tabular text-text-tertiary">{counts[key]}</span>
-                </button>
-              ))}
-            </div>
-          </>
-        )}
-        <button className="btn btn-primary ml-auto" onClick={() => openAdd({})}>
+      <header className="source-header workbench-header">
+        <h1 className="workbench-title">Data sources</h1>
+        <span className="flex-1" />
+        <button className="btn btn-primary" onClick={() => openAdd({})}>
           <Plus size={15} /> Add data
         </button>
       </header>
@@ -187,82 +165,67 @@ export function DataImportPage() {
 
       {empty ? (
         <EmptyWorkspace onUpload={() => pickFiles()} onConnect={() => openAdd({ source: "postgres" })} />
-      ) : (
-        <div className="flex min-h-0 flex-1">
-          {/* List pane */}
-          <section
-            aria-label="Datasets"
-            className={cn(
-              "min-h-0 w-full flex-col bg-surface lg:flex lg:w-[340px] lg:shrink-0 lg:border-r lg:border-border",
-              showDetail ? "hidden" : "flex",
-            )}
-          >
-            {checkedList.length > 0 && (
-              <div className="flex h-10 shrink-0 items-center gap-1 border-b border-border bg-surface-2 px-3 text-[13px]">
-                <span className="tabular mr-1 text-text-secondary">{checkedList.length} selected</span>
-                {joinable && (
-                  <button className="btn btn-ghost btn-sm" onClick={joinChecked} disabled={joinBusy}>
-                    {joinBusy ? <LoaderCircle size={14} className="animate-spin" /> : <GitMerge size={14} />} Join
-                  </button>
-                )}
-                <button className="btn btn-ghost btn-sm text-danger" onClick={() => setConfirmDelete(checkedList)}>
-                  <Trash2 size={14} /> Delete
-                </button>
-                <button className="btn btn-ghost btn-sm ml-auto" onClick={() => setChecked(new Set())}>Clear</button>
-              </div>
-            )}
-
-            <ul className="min-h-0 flex-1 overflow-y-auto">
-              {loading && datasets.length === 0
-                ? Array.from({ length: 4 }).map((_, i) => (
-                    <li key={i} className="border-b border-border-subtle px-4 py-3">
-                      <div className="h-3.5 w-2/5 animate-pulse rounded bg-surface-2" />
-                      <div className="mt-2 h-3 w-3/5 animate-pulse rounded bg-surface-2" />
-                    </li>
-                  ))
-                : visible.map((ds) => (
-                    <DatasetRow
-                      key={ds.id}
-                      dataset={ds}
-                      active={active?.id === ds.id}
-                      checked={checked.has(ds.id)}
-                      anyChecked={checkedList.length > 0}
-                      onSelect={() => select(ds.id)}
-                      onToggle={() => toggle(ds.id)}
-                      onDiscard={() => setConfirmDelete([ds])}
-                    />
-                  ))}
-              {!loading && visible.length === 0 && (
-                <li className="px-4 py-8 text-center text-[13px] text-text-secondary">
-                  No datasets match.{" "}
-                  <button className="font-medium text-primary hover:underline" onClick={() => { setQuery(""); setFilter("all"); }}>
-                    Clear filters
-                  </button>
-                </li>
-              )}
-            </ul>
-          </section>
-
-          {/* Detail pane */}
-          <section
-            aria-label="Dataset details"
-            className={cn("min-h-0 min-w-0 flex-1 flex-col bg-surface lg:flex", showDetail ? "flex" : "hidden")}
-          >
-            {active ? (
-              <DatasetDetail
-                dataset={active}
-                authHeaders={authHeaders}
-                onBack={() => setShowDetail(false)}
-                onOpenStudio={() => openStudio({ mode: "shape", datasetId: active.id })}
-                onNewVersion={() => newVersion(active)}
-                onDelete={() => setConfirmDelete([active])}
-              />
-            ) : (
-              !loading && <p className="px-6 py-6 text-[13px] text-text-tertiary">Select a dataset to see its rows, columns and history.</p>
-            )}
-          </section>
+      ) : active ? (
+        <section aria-label="Dataset workspace" className="flex min-h-0 min-w-0 flex-1 flex-col bg-surface">
+          <DatasetDetail
+            dataset={active}
+            datasets={datasets}
+            authHeaders={authHeaders}
+            onSelect={select}
+            onBrowse={() => setBrowserOpen(true)}
+            onOpenStudio={() => openStudio({ mode: "shape", datasetId: active.id })}
+            onNewVersion={() => newVersion(active)}
+            onDelete={() => setConfirmDelete([active])}
+          />
+        </section>
+      ) : loading ? (
+        <div role="status" className="flex flex-1 items-center justify-center gap-2 text-[13px] text-text-secondary">
+          <LoaderCircle size={15} className="animate-spin" /> Loading datasets…
         </div>
-      )}
+      ) : null}
+
+      <Dialog open={browserOpen} onClose={() => setBrowserOpen(false)} variant="side" title="Datasets"
+        description="Open a dataset, or select two to join them in Pipeline Studio.">
+        <label className="relative block">
+          <span className="sr-only">Search datasets</span>
+          <Search size={14} className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-text-tertiary" aria-hidden />
+          <input className="input pl-8" type="search" placeholder="Search datasets" value={query} onChange={(e) => setQuery(e.target.value)} />
+        </label>
+        <div role="group" aria-label="Filter by source" className="mt-3 flex flex-wrap gap-1 border-b border-border pb-3">
+          {FILTERS.map(([key, label]) => (
+            <button key={key} aria-pressed={filter === key} onClick={() => setFilter(key)}
+              className={cn("btn btn-sm", filter === key ? "bg-primary-muted text-primary" : "btn-ghost")}>
+              {label} <span className="tabular text-text-tertiary">{counts[key]}</span>
+            </button>
+          ))}
+        </div>
+        {checkedList.length > 0 && (
+          <div className="flex flex-wrap items-center gap-2 border-b border-border bg-surface-2 px-2 py-2 text-xs">
+            <span className="tabular text-text-secondary">{checkedList.length} selected</span>
+            {joinable ? (
+              <button className="btn btn-secondary btn-sm" onClick={joinChecked} disabled={joinBusy}>
+                {joinBusy ? <LoaderCircle size={14} className="animate-spin" /> : <GitMerge size={14} />} Join
+              </button>
+            ) : <span className="text-text-tertiary">{checkedList.length === 1 ? "Select one more to join" : "Join works on two at a time"}</span>}
+            <button className="btn btn-ghost btn-sm text-danger" onClick={() => { setBrowserOpen(false); setConfirmDelete(checkedList); }}>
+              <Trash2 size={14} /> Delete
+            </button>
+            <button className="btn btn-ghost btn-sm ml-auto" onClick={() => setChecked(new Set())}>Clear</button>
+          </div>
+        )}
+        <ul aria-label="Workspace datasets" className="-mx-5">
+          {visible.map((ds) => (
+            <DatasetRow key={ds.id} dataset={ds} active={active?.id === ds.id} checked={checked.has(ds.id)}
+              onSelect={() => select(ds.id)} onToggle={() => toggle(ds.id)}
+              onDiscard={() => { setBrowserOpen(false); setConfirmDelete([ds]); }} />
+          ))}
+          {!loading && visible.length === 0 && (
+            <li className="px-5 py-8 text-center text-[13px] text-text-secondary">
+              No datasets match. <button className="font-medium text-primary hover:underline" onClick={() => { setQuery(""); setFilter("all"); }}>Clear filters</button>
+            </li>
+          )}
+        </ul>
+      </Dialog>
 
       {dragOver && (
         <div className="pointer-events-none absolute inset-0 z-30 flex items-center justify-center border-2 border-dashed border-primary bg-primary-muted/80">
@@ -297,7 +260,7 @@ export function DataImportPage() {
             }
             setConfirmDelete(null);
             setChecked(new Set());
-            setShowDetail(false);
+            setBrowserOpen(false);
           }}
         />
       )}
@@ -308,12 +271,11 @@ export function DataImportPage() {
 // ── List row ─────────────────────────────────────────────────────────────────
 
 function DatasetRow({
-  dataset: ds, active, checked, anyChecked, onSelect, onToggle, onDiscard,
+  dataset: ds, active, checked, onSelect, onToggle, onDiscard,
 }: {
   dataset: DatasetSummary;
   active: boolean;
   checked: boolean;
-  anyChecked: boolean;
   onSelect: () => void;
   onToggle: () => void;
   onDiscard: () => void;
@@ -328,10 +290,7 @@ function DatasetRow({
     >
       <input
         type="checkbox"
-        className={cn(
-          "size-4 shrink-0 accent-primary transition-opacity focus:opacity-100 group-focus-within:opacity-100 group-hover:opacity-100",
-          checked || anyChecked ? "opacity-100" : "opacity-0",
-        )}
+        className="size-4 shrink-0 accent-primary"
         checked={checked}
         onChange={onToggle}
         aria-label={`Select ${ds.name}`}
@@ -341,7 +300,7 @@ function DatasetRow({
         aria-current={active ? "true" : undefined}
         className="flex min-w-0 flex-1 items-center gap-2.5 py-2.5 text-left focus-visible:outline-offset-[-2px]"
       >
-        <SourceIcon type={ds.source_type} className={active ? "shrink-0 text-primary" : "shrink-0 text-text-tertiary"} />
+        <SourceIcon type={ds.source_type} model={ds.is_model} className={active ? "shrink-0 text-primary" : "shrink-0 text-text-tertiary"} />
         <span className="min-w-0">
           <span className={cn("block truncate text-[13px] font-medium", active && "text-primary")}>{ds.name}</span>
           <span className="tabular block truncate text-xs text-text-tertiary">

@@ -66,10 +66,11 @@ export function LineageGraph({ nodes, edges, selectedId, onSelect }: LineageGrap
         return (
           <span
             key={`l${i}`}
-            className="pointer-events-none absolute -translate-x-1/2 -translate-y-1/2 whitespace-nowrap rounded border border-border bg-surface px-1.5 py-px font-mono text-[10.5px] text-text-secondary"
+            className="absolute z-10 max-w-40 -translate-x-1/2 -translate-y-1/2 truncate whitespace-nowrap rounded border border-border bg-surface px-1.5 py-px font-mono text-[10.5px] text-text-secondary"
             style={{ left: (a.x + NODE_W + b.x) / 2, top: (a.y + b.y + NODE_H) / 2 }}
+            title={`${e.how} join on ${e.left_on} = ${e.right_on}`}
           >
-            {e.how} · {e.left_on} = {e.right_on}
+            {e.how} join on {e.left_on === e.right_on ? e.left_on : `${e.left_on} = ${e.right_on}`}
           </span>
         );
       })}

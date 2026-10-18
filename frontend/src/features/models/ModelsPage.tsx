@@ -6,7 +6,7 @@ import { useWorkspaceContext } from "../../lib/context/WorkspaceContext";
 import { useDatasets, useQueryApi, type DatasetPreview } from "../../lib/hooks/useDatasets";
 import { waitForJob } from "../../lib/api/ingest";
 import { JOIN_KIND_LABEL, fetchLineageGraph, rebuildModel, type GraphNode, type LineageGraph as Graph } from "../../lib/api/models";
-import { formatCount, formatDateTime } from "../../lib/format";
+import { formatCount, formatDateTime, plural } from "../../lib/format";
 import { stepLabel, type TransformParams } from "../../lib/transforms/transforms";
 import { GraphLegend, LineageGraph } from "./LineageGraph";
 
@@ -45,13 +45,13 @@ export function ModelsPage() {
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <header className="flex h-12 shrink-0 items-center gap-3 border-b border-border bg-surface px-4">
-        <h1 className="text-[15px] font-semibold">Models</h1>
+      <header className="workbench-header">
+        <h1 className="workbench-title">Models</h1>
         <span className="hidden text-[13px] text-text-tertiary sm:inline">
-          {graph ? `${graph.nodes.length - modelCount} sources · ${modelCount} models` : "How your tables are built from each other"}
+          {graph ? `${plural(graph.nodes.length - modelCount, "source")} · ${plural(modelCount, "model")}` : "How your tables are built from each other"}
         </span>
         <span className="flex-1" />
-        <span className="hidden lg:block"><GraphLegend /></span>
+        {graph && graph.edges.length > 0 && <span className="hidden lg:block"><GraphLegend /></span>}
         <button className="btn-icon" onClick={load} aria-label="Refresh" title="Refresh"><RefreshCw size={15} className={cn(loading && "animate-spin")} /></button>
         <Link to="/app/models/new" className="btn btn-primary"><Plus size={14} /> New model</Link>
       </header>
@@ -87,7 +87,6 @@ export function ModelsPage() {
                   <span className="text-text-secondary">
                     No models yet. A model joins or appends tables into a new dataset that you can rebuild when its sources change.
                   </span>
-                  <Link to="/app/models/new" className="btn btn-secondary btn-sm ml-auto shrink-0">Create a model</Link>
                 </div>
               )}
               <LineageGraph nodes={graph.nodes} edges={graph.edges} selectedId={selectedId} onSelect={setSelectedId} />

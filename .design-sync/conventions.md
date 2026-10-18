@@ -1,7 +1,7 @@
 # Kadence design system — how to build with it
 
 Kadence is a data workbench (import, shape, query data). Its look is quiet and dense: neutral
-surfaces, one blue for interaction, amber only where data changed. Build screens like a mature
+jade-tinted surfaces, one jade for interaction, warm orange only where data changed. Build screens like a mature
 data tool (toolbars, panes, tables, 1px separators), not a marketing page.
 
 ## Setup

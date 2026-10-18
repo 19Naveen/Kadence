@@ -782,7 +782,7 @@ def _build_catalog() -> dict:
             "lbl_template": "Extract {part} from {column}",
         },
         "join": {
-            "cat": "Combine", "label": "Join Dataset", "desc": "Combine rows from another dataset on a key",
+            "cat": "Combine", "label": "Join", "desc": "Combine rows from another dataset on a key",
             "fields": [
                 {"key": "dataset_id", "label": "Dataset", "kind": "dataset"},
                 {"key": "left_on", "label": "This column", "kind": "column"},

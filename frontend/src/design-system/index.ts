@@ -9,6 +9,6 @@
 export { Dialog } from "../components/shared/Dialog";
 export { PageHeader } from "../components/shared/PageHeader";
 export { PreviewNotice } from "../components/shared/PreviewNotice";
-export { BrandMark } from "../components/shared/BrandMark";
+export { BrandMark, LogoMark } from "../components/shared/BrandMark";
 export { PageLoading } from "../components/shared/PageLoading";
 export { PasswordField } from "../components/shared/AuthCardLayout";

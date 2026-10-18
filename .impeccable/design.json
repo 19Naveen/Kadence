@@ -1,0 +1,491 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-10-18T04:34:55.536551+00:00",
+  "title": "Design System: Kadence",
+  "extensions": {
+    "colorMeta": {
+      "bg": {
+        "role": "neutral",
+        "displayName": "Bg",
+        "tonalRamp": [
+          "hsl(215 22% 92%)",
+          "hsl(216 24% 96%)",
+          "hsl(216 24% 97%)",
+          "hsl(0 0% 100%)"
+        ]
+      },
+      "surface": {
+        "role": "neutral",
+        "displayName": "Surface",
+        "tonalRamp": [
+          "hsl(215 22% 92%)",
+          "hsl(216 24% 96%)",
+          "hsl(216 24% 97%)",
+          "hsl(0 0% 100%)"
+        ]
+      },
+      "surface-2": {
+        "role": "neutral",
+        "displayName": "Surface 2",
+        "tonalRamp": [
+          "hsl(215 22% 92%)",
+          "hsl(216 24% 96%)",
+          "hsl(216 24% 97%)",
+          "hsl(0 0% 100%)"
+        ]
+      },
+      "surface-3": {
+        "role": "neutral",
+        "displayName": "Surface 3",
+        "tonalRamp": [
+          "hsl(215 22% 92%)",
+          "hsl(216 24% 96%)",
+          "hsl(216 24% 97%)",
+          "hsl(0 0% 100%)"
+        ]
+      },
+      "border": {
+        "role": "neutral",
+        "displayName": "Border"
+      },
+      "border-subtle": {
+        "role": "neutral",
+        "displayName": "Border subtle"
+      },
+      "border-control": {
+        "role": "neutral",
+        "displayName": "Border control"
+      },
+      "text": {
+        "role": "neutral",
+        "displayName": "Text"
+      },
+      "text-secondary": {
+        "role": "neutral",
+        "displayName": "Text secondary"
+      },
+      "text-tertiary": {
+        "role": "neutral",
+        "displayName": "Text tertiary"
+      },
+      "nav-bg": {
+        "role": "neutral",
+        "displayName": "Nav bg",
+        "tonalRamp": [
+          "hsl(211 27% 22%)",
+          "hsl(211 24% 27%)",
+          "hsl(211 22% 31%)"
+        ]
+      },
+      "nav-surface": {
+        "role": "neutral",
+        "displayName": "Nav surface",
+        "tonalRamp": [
+          "hsl(211 27% 22%)",
+          "hsl(211 24% 27%)",
+          "hsl(211 22% 31%)"
+        ]
+      },
+      "nav-hover": {
+        "role": "neutral",
+        "displayName": "Nav hover",
+        "tonalRamp": [
+          "hsl(211 27% 22%)",
+          "hsl(211 24% 27%)",
+          "hsl(211 22% 31%)"
+        ]
+      },
+      "nav-text": {
+        "role": "neutral",
+        "displayName": "Nav text"
+      },
+      "nav-muted": {
+        "role": "neutral",
+        "displayName": "Nav muted"
+      },
+      "nav-border": {
+        "role": "neutral",
+        "displayName": "Nav border"
+      },
+      "nav-active": {
+        "role": "neutral",
+        "displayName": "Nav active"
+      },
+      "primary": {
+        "role": "primary",
+        "displayName": "Primary"
+      },
+      "primary-light": {
+        "role": "primary",
+        "displayName": "Primary light"
+      },
+      "primary-muted": {
+        "role": "primary",
+        "displayName": "Primary muted"
+      },
+      "primary-fg": {
+        "role": "primary",
+        "displayName": "Primary fg"
+      },
+      "signal": {
+        "role": "semantic",
+        "displayName": "Signal"
+      },
+      "signal-muted": {
+        "role": "semantic",
+        "displayName": "Signal muted"
+      },
+      "success": {
+        "role": "semantic",
+        "displayName": "Success"
+      },
+      "success-muted": {
+        "role": "semantic",
+        "displayName": "Success muted"
+      },
+      "warning": {
+        "role": "semantic",
+        "displayName": "Warning"
+      },
+      "warning-muted": {
+        "role": "semantic",
+        "displayName": "Warning muted"
+      },
+      "danger": {
+        "role": "semantic",
+        "displayName": "Danger"
+      },
+      "danger-muted": {
+        "role": "semantic",
+        "displayName": "Danger muted"
+      },
+      "info": {
+        "role": "semantic",
+        "displayName": "Info"
+      },
+      "info-muted": {
+        "role": "semantic",
+        "displayName": "Info muted"
+      },
+      "dark-bg": {
+        "role": "neutral",
+        "displayName": "Dark bg",
+        "tonalRamp": [
+          "hsl(195 24% 7%)",
+          "hsl(195 20% 10%)",
+          "hsl(195 18% 12%)",
+          "hsl(194 15% 17%)"
+        ]
+      },
+      "dark-surface": {
+        "role": "neutral",
+        "displayName": "Dark surface",
+        "tonalRamp": [
+          "hsl(195 24% 7%)",
+          "hsl(195 20% 10%)",
+          "hsl(195 18% 12%)",
+          "hsl(194 15% 17%)"
+        ]
+      },
+      "dark-surface-2": {
+        "role": "neutral",
+        "displayName": "Dark surface 2",
+        "tonalRamp": [
+          "hsl(195 24% 7%)",
+          "hsl(195 20% 10%)",
+          "hsl(195 18% 12%)",
+          "hsl(194 15% 17%)"
+        ]
+      },
+      "dark-surface-3": {
+        "role": "neutral",
+        "displayName": "Dark surface 3",
+        "tonalRamp": [
+          "hsl(195 24% 7%)",
+          "hsl(195 20% 10%)",
+          "hsl(195 18% 12%)",
+          "hsl(194 15% 17%)"
+        ]
+      },
+      "dark-border": {
+        "role": "neutral",
+        "displayName": "Dark border"
+      },
+      "dark-border-subtle": {
+        "role": "neutral",
+        "displayName": "Dark border subtle"
+      },
+      "dark-border-control": {
+        "role": "neutral",
+        "displayName": "Dark border control"
+      },
+      "dark-text": {
+        "role": "neutral",
+        "displayName": "Dark text"
+      },
+      "dark-text-secondary": {
+        "role": "neutral",
+        "displayName": "Dark text secondary"
+      },
+      "dark-text-tertiary": {
+        "role": "neutral",
+        "displayName": "Dark text tertiary"
+      },
+      "dark-primary": {
+        "role": "primary",
+        "displayName": "Dark primary"
+      },
+      "dark-primary-light": {
+        "role": "primary",
+        "displayName": "Dark primary light"
+      },
+      "dark-primary-muted": {
+        "role": "primary",
+        "displayName": "Dark primary muted"
+      },
+      "dark-primary-fg": {
+        "role": "primary",
+        "displayName": "Dark primary fg"
+      },
+      "dark-signal": {
+        "role": "semantic",
+        "displayName": "Dark signal"
+      },
+      "dark-signal-muted": {
+        "role": "semantic",
+        "displayName": "Dark signal muted"
+      },
+      "dark-success-muted": {
+        "role": "semantic",
+        "displayName": "Dark success muted"
+      },
+      "dark-warning-muted": {
+        "role": "semantic",
+        "displayName": "Dark warning muted"
+      },
+      "dark-danger-muted": {
+        "role": "semantic",
+        "displayName": "Dark danger muted"
+      },
+      "dark-info-muted": {
+        "role": "semantic",
+        "displayName": "Dark info muted"
+      },
+      "logo-jade": {
+        "role": "primary",
+        "displayName": "Logo jade"
+      },
+      "logo-beat": {
+        "role": "semantic",
+        "displayName": "Logo beat"
+      }
+    },
+    "typographyMeta": {
+      "title": {
+        "displayName": "Title",
+        "purpose": "Workbench page headings."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Padded page headings."
+      },
+      "section": {
+        "displayName": "Section",
+        "purpose": "Section and dialog headings."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Global body text."
+      },
+      "control": {
+        "displayName": "Control",
+        "purpose": "Compact actions and controls."
+      },
+      "data": {
+        "displayName": "Data",
+        "purpose": "Rows, result values and technical data."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Short metadata and table labels."
+      },
+      "badge": {
+        "displayName": "Badge",
+        "purpose": "Quiet version annotations."
+      }
+    },
+    "shadows": [
+      {
+        "name": "soft-lg",
+        "value": "0 12px 32px -12px rgba(13, 40, 44, 0.20), 0 0 0 1px rgba(13, 40, 44, 0.04)",
+        "purpose": "Dialogs and floating workspace or account menus."
+      },
+      {
+        "name": "soft-md",
+        "value": "0 4px 12px -4px rgba(13, 40, 44, 0.14)",
+        "purpose": "Compact action menus."
+      },
+      {
+        "name": "soft-sm",
+        "value": "0 1px 2px rgba(16, 24, 40, 0.06)",
+        "purpose": "Small selection surfaces and the query composer."
+      }
+    ],
+    "motion": [
+      {
+        "name": "control-colors",
+        "value": "150ms",
+        "purpose": "Button and input color-state transitions."
+      },
+      {
+        "name": "fade-in",
+        "value": "fadeIn 0.18s ease-out",
+        "purpose": "Brief opacity entrance for overlays and legacy animate-in surfaces."
+      },
+      {
+        "name": "scale-in",
+        "value": "scaleIn 0.14s ease-out",
+        "purpose": "Centered dialogs and menus: opacity 0 to 1, scale 0.98 to 1."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "@media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation: none !important; transition-duration: 0s !important; scroll-behavior: auto !important; } }",
+        "purpose": "Static state changes when reduced motion is requested."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "sm",
+        "value": "40rem"
+      },
+      {
+        "name": "md",
+        "value": "48rem"
+      },
+      {
+        "name": "lg",
+        "value": "64rem"
+      },
+      {
+        "name": "xl",
+        "value": "80rem"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The main action for the current task.",
+      "html": "<button class=\"ds-btn-primary\">Save</button>",
+      "css": ".ds-btn-primary{display:inline-flex;align-items:center;justify-content:center;gap:0.375rem;height:2rem;padding:0 0.75rem;font:500 13px/1.5 var(--font-sans);border-radius:0.375rem;white-space:nowrap;user-select:none;cursor:pointer;transition:color 150ms,background-color 150ms,border-color 150ms;background:hsl(var(--primary));color:hsl(var(--primary-fg));border:0;}.ds-btn-primary:hover{background:hsl(var(--primary-light));}.ds-btn-primary:focus-visible{outline:2px solid hsl(var(--primary));outline-offset:2px;}.ds-btn-primary:disabled{opacity:0.5;pointer-events:none}@media(prefers-reduced-motion:reduce){.ds-btn-primary{transition-duration:0s}}"
+    },
+    {
+      "name": "Secondary button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "A supporting action with a visible boundary.",
+      "html": "<button class=\"ds-btn-secondary\">New version</button>",
+      "css": ".ds-btn-secondary{display:inline-flex;align-items:center;justify-content:center;gap:0.375rem;height:2rem;padding:0 0.75rem;font:500 13px/1.5 var(--font-sans);border-radius:0.375rem;white-space:nowrap;user-select:none;cursor:pointer;transition:color 150ms,background-color 150ms,border-color 150ms;background:hsl(var(--surface));color:hsl(var(--text));border:1px solid hsl(var(--border));}.ds-btn-secondary:hover{background:hsl(var(--surface-2));}.ds-btn-secondary:focus-visible{outline:2px solid hsl(var(--primary));outline-offset:2px;}.ds-btn-secondary:disabled{opacity:0.5;pointer-events:none}@media(prefers-reduced-motion:reduce){.ds-btn-secondary{transition-duration:0s}}"
+    },
+    {
+      "name": "Ghost button",
+      "kind": "button",
+      "refersTo": "button-ghost",
+      "description": "A lower-priority action on the current surface.",
+      "html": "<button class=\"ds-btn-ghost\">Cancel</button>",
+      "css": ".ds-btn-ghost{display:inline-flex;align-items:center;justify-content:center;gap:0.375rem;height:2rem;padding:0 0.75rem;font:500 13px/1.5 var(--font-sans);border-radius:0.375rem;white-space:nowrap;user-select:none;cursor:pointer;transition:color 150ms,background-color 150ms,border-color 150ms;background:transparent;color:hsl(var(--text-secondary));border:0;}.ds-btn-ghost:hover{background:hsl(var(--surface-2));color:hsl(var(--text));}.ds-btn-ghost:focus-visible{outline:2px solid hsl(var(--primary));outline-offset:2px;}.ds-btn-ghost:disabled{opacity:0.5;pointer-events:none}@media(prefers-reduced-motion:reduce){.ds-btn-ghost{transition-duration:0s}}"
+    },
+    {
+      "name": "Danger button",
+      "kind": "button",
+      "refersTo": "button-danger",
+      "description": "A destructive action.",
+      "html": "<button class=\"ds-btn-danger\">Delete</button>",
+      "css": ".ds-btn-danger{display:inline-flex;align-items:center;justify-content:center;gap:0.375rem;height:2rem;padding:0 0.75rem;font:500 13px/1.5 var(--font-sans);border-radius:0.375rem;white-space:nowrap;user-select:none;cursor:pointer;transition:color 150ms,background-color 150ms,border-color 150ms;background:hsl(var(--danger));color:#fff;border:0;}.ds-btn-danger:hover{opacity:0.9;}.ds-btn-danger:focus-visible{outline:2px solid hsl(var(--primary));outline-offset:2px;}.ds-btn-danger:disabled{opacity:0.5;pointer-events:none}@media(prefers-reduced-motion:reduce){.ds-btn-danger{transition-duration:0s}}"
+    },
+    {
+      "name": "Text field",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "The standard labeled field with a stronger control boundary.",
+      "html": "<label class=\"ds-field\">Workspace name<input class=\"ds-input\" placeholder=\"Workspace name\" /></label>",
+      "css": ".ds-field{display:block;font:500 13px/1.5 var(--font-sans);color:hsl(var(--text))}.ds-input{display:block;box-sizing:border-box;width:100%;height:2rem;margin-top:0.25rem;padding:0 0.625rem;font:400 13px/1.5 var(--font-sans);color:hsl(var(--text));background:hsl(var(--surface));border:1px solid hsl(var(--border-control));border-radius:0.375rem;transition:border-color 150ms,box-shadow 150ms}.ds-input::placeholder{color:hsl(var(--text-tertiary))}.ds-input:focus{outline:none;border-color:hsl(var(--primary));box-shadow:0 0 0 2px hsl(var(--primary)/0.15)}.ds-input:disabled{opacity:0.6;cursor:not-allowed}@media(prefers-reduced-motion:reduce){.ds-input{transition-duration:0s}}"
+    },
+    {
+      "name": "Working card",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "The shared flat surface; an optional border hover is shown.",
+      "html": "<section class=\"ds-card\">Data preview</section>",
+      "css": ".ds-card{padding:1.25rem;border:1px solid hsl(var(--border));border-radius:0.5rem;background:hsl(var(--surface));color:hsl(var(--text));font:400 14px/1.5 var(--font-sans);transition:border-color 150ms}.ds-card:hover{border-color:hsl(var(--text-tertiary)/0.4)}@media(prefers-reduced-motion:reduce){.ds-card{transition-duration:0s}}"
+    },
+    {
+      "name": "Latest-version badge",
+      "kind": "chip",
+      "refersTo": "badge-latest",
+      "description": "A quiet, non-interactive version annotation.",
+      "html": "<span class=\"ds-badge\">latest</span>",
+      "css": ".ds-badge{display:inline-flex;align-items:center;gap:0.25rem;border-radius:0.25rem;padding:1px 0.375rem;font:500 11px/1rem var(--font-sans);color:hsl(var(--text-secondary));background:hsl(var(--surface-2))}"
+    },
+    {
+      "name": "Slate navigation",
+      "kind": "nav",
+      "refersTo": "nav-item",
+      "description": "Independent slate scope and muted jade selection in both workspace themes.",
+      "html": "<nav class=\"ds-nav\" aria-label=\"Data\"><p class=\"ds-nav-label\">Data</p><a class=\"ds-nav-link ds-nav-active\" href=\"#data-sources\" aria-current=\"page\"><svg viewBox=\"0 0 24 24\" width=\"16\" height=\"16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\"><ellipse cx=\"12\" cy=\"5\" rx=\"9\" ry=\"3\"/><path d=\"M3 5v14a9 3 0 0 0 18 0V5M3 12a9 3 0 0 0 18 0\"/></svg>Data sources</a><a class=\"ds-nav-link\" href=\"#pipeline-studio\">Pipeline Studio</a></nav>",
+      "css": ".ds-nav{width:13.25rem;padding:0.625rem;background:hsl(var(--nav-bg));color:hsl(var(--nav-text));font-family:var(--font-sans)}.ds-nav-label{margin:0 0 0.25rem;padding:0 0.5rem;font:400 0.75rem/1rem var(--font-sans);color:hsl(var(--nav-muted))}.ds-nav-link{display:flex;height:2rem;align-items:center;gap:0.625rem;padding:0 0.5rem;border-radius:0.375rem;color:hsl(var(--nav-text));font-size:13.5px;line-height:1.5;text-decoration:none;transition:color 150ms,background-color 150ms}.ds-nav-link:hover{background:hsl(var(--nav-hover)/0.7)}.ds-nav-link:focus-visible{outline:2px solid hsl(var(--nav-text));outline-offset:2px}.ds-nav-active,.ds-nav-active:hover{background:hsl(var(--nav-active));font-weight:500}@media(prefers-reduced-motion:reduce){.ds-nav-link{transition-duration:0s}}"
+    },
+    {
+      "name": "Dataset tabs",
+      "kind": "custom",
+      "refersTo": "dataset-tab",
+      "description": "The Data sources tab strip with an active jade underline.",
+      "html": "<div class=\"ds-tabs\" role=\"tablist\" aria-label=\"Dataset details\"><button class=\"ds-tab ds-tab-active\" role=\"tab\" aria-selected=\"true\">Preview</button><button class=\"ds-tab\" role=\"tab\" aria-selected=\"false\" tabindex=\"-1\">Columns</button></div>",
+      "css": ".ds-tabs{display:flex;gap:1.25rem;padding:0 1rem;border-bottom:1px solid hsl(var(--border));background:hsl(var(--surface))}.ds-tab{height:2.5rem;margin-bottom:-1px;padding:0;background:transparent;border:0;border-bottom:2px solid transparent;color:hsl(var(--text-secondary));font:500 13px/1.5 var(--font-sans);cursor:pointer;transition:color 150ms,border-color 150ms}.ds-tab:hover{color:hsl(var(--text))}.ds-tab-active{border-bottom-color:hsl(var(--primary));color:hsl(var(--text))}.ds-tab:focus-visible{outline:2px solid hsl(var(--primary));outline-offset:2px}@media(prefers-reduced-motion:reduce){.ds-tab{transition-duration:0s}}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Compact Data Workspace",
+    "overview": "Kadence uses white working surfaces, cool neutral structure, slate navigation and restrained deep jade actions. The approved compact workspace serves analysts and pipeline engineers who need to read data, inspect context and keep working without decorative interruption.\n\nThe existing Kadence name and logo remain binding. Density comes from compact controls, clear type roles and fine separators; working data and results carry the visual weight. Each route retains the composition its task requires.",
+    "keyCharacteristics": [
+      "Working data and results have visual priority.",
+      "Slate navigation remains distinct from the active workspace theme.",
+      "Noto Sans HK handles interface text; IBM Plex Mono handles data and code.",
+      "Borders and tonal surfaces provide structure; overlays receive soft elevation."
+    ],
+    "rules": [
+      {
+        "name": "The Signal Rule",
+        "body": "Use the warm signal color for changed data, new columns and preview consequences; use jade for actions and selection.",
+        "section": "colors"
+      },
+      {
+        "name": "The Two Text Roles Rule",
+        "body": "Use the sans face for navigation, instructions and column headings; use the mono face for row values, SQL and technical expressions.",
+        "section": "typography"
+      },
+      {
+        "name": "The Flat Workspace Rule",
+        "body": "Keep working panes flat and separated by borders or tone. Reserve larger shadows for menus and dialogs.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do retain the existing Kadence logo and the Home, Data, Analyze and Machine learning navigation groups.",
+      "Do use semantic CSS colors so light and dark themes retain their intended foreground pairings.",
+      "Do align numbers consistently and use tabular numerals for comparable values.",
+      "Do keep controls compact, focus visible and disabled states legible.",
+      "Do keep route-specific pane arrangements in the surface brief; adapt composition to the task.",
+      "Do communicate loading, error, draft and sample states with readable text."
+    ],
+    "donts": [
+      "Don't recolor the fixed logo to match the current action token.",
+      "Don't apply white text to the bright dark-theme jade action; use primary-fg.",
+      "Don't enlarge navigation or supporting controls at the expense of working data.",
+      "Don't treat the Data sources drawer layout as a ban on contextual panes in other routes.",
+      "Don't use motion as the only indication of a state change; reduced motion uses static changes."
+    ]
+  }
+}

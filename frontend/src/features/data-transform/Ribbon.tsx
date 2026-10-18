@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ComponentType } from "react";
 import {
   ArrowDownAZ, ArrowUpAZ, Calculator, CaseSensitive, ChevronDown, Columns3, Combine, Copy, Eraser, Filter, Hash,
-  ListChecks, ListX, Merge, PaintBucket, Pencil, Rows3, Search, Sigma, SplitSquareHorizontal, Trash2, Type, CalendarDays,
+  ListChecks, ListX, Merge, PaintBucket, Pencil, Rows3, Sigma, SplitSquareHorizontal, Trash2, Type, CalendarDays,
   Replace, Ruler,
 } from "lucide-react";
 import { cn } from "../../lib/cn";
@@ -101,7 +101,7 @@ const TABS: { key: string; label: string; groups: Group[] }[] = [
     label: "Combine",
     groups: [
       [
-        { label: "Merge datasets", op: "join", Icon: Merge, title: "Add columns from another dataset by matching a key" },
+        { label: "Join dataset", op: "join", Icon: Merge, title: "Add columns from another dataset by matching a key" },
         { label: "Append datasets", op: "append", Icon: Rows3, title: "Stack rows from another dataset" },
       ],
     ],
@@ -112,16 +112,15 @@ interface RibbonProps {
   selectedColumn: string | null;
   disabled: boolean;
   onCommand: (cmd: Command) => void;
-  onSearch: () => void;
 }
 
-export function Ribbon({ selectedColumn, disabled, onCommand, onSearch }: RibbonProps) {
+export function Ribbon({ selectedColumn, disabled, onCommand }: RibbonProps) {
   const [tab, setTab] = useState("home");
   const current = TABS.find((t) => t.key === tab)!;
 
   return (
     <div className="border-b border-border bg-surface">
-      <div role="tablist" aria-label="Commands" className="flex items-end gap-1 px-3">
+      <div role="tablist" aria-label="Commands" className="flex items-end gap-1 overflow-x-auto px-3">
         {TABS.map((t) => (
           <button
             key={t.key}
@@ -129,17 +128,13 @@ export function Ribbon({ selectedColumn, disabled, onCommand, onSearch }: Ribbon
             aria-selected={tab === t.key}
             onClick={() => setTab(t.key)}
             className={cn(
-              "-mb-px h-8 border-b-2 px-2.5 text-[13px] transition-colors",
+              "-mb-px h-8 shrink-0 whitespace-nowrap border-b-2 px-2.5 text-[13px] transition-colors",
               tab === t.key ? "border-primary font-medium text-text" : "border-transparent text-text-secondary hover:text-text",
             )}
           >
             {t.label}
           </button>
         ))}
-        <span className="flex-1" />
-        <button onClick={onSearch} className="mb-1 flex h-7 items-center gap-2 rounded-md border border-border px-2 text-xs text-text-tertiary hover:bg-surface-2 hover:text-text-secondary">
-          <Search size={13} /> Search steps <span className="kbd">Ctrl K</span>
-        </button>
       </div>
       <div role="toolbar" aria-label={`${current.label} commands`} className="flex h-11 items-center gap-1 overflow-x-auto border-t border-border-subtle px-2">
         {current.groups.map((group, gi) => (
@@ -153,9 +148,11 @@ export function Ribbon({ selectedColumn, disabled, onCommand, onSearch }: Ribbon
             )}
           </div>
         ))}
-        <span className="ml-auto hidden min-w-0 shrink truncate pl-3 text-xs text-text-tertiary xl:block">
-          {selectedColumn ? <>Column: <span className="font-mono text-text-secondary">{selectedColumn}</span></> : "Select a column to use column commands"}
-        </span>
+        {selectedColumn && (
+          <span className="ml-auto hidden min-w-0 shrink truncate pl-3 text-xs text-text-tertiary xl:block">
+            Column: <span className="font-mono text-text-secondary">{selectedColumn}</span>
+          </span>
+        )}
       </div>
     </div>
   );

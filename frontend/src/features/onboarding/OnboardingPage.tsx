@@ -1,8 +1,37 @@
 import { FormEvent, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { Check } from "lucide-react";
+import { cn } from "../../lib/cn";
 import { AuthCardLayout } from "../../components/shared/AuthCardLayout";
 import { useAuthContext } from "../../lib/context/AuthContext";
 import { useWorkspaceContext } from "../../lib/context/WorkspaceContext";
+
+const setupSteps = ["Account", "Workspace", "Data"];
+const CURRENT = 1;
+
+/** Where the user is in sign-up: account done, workspace now, data next. */
+function SetupProgress() {
+  return (
+    <ol aria-label="Setup progress" className="mb-5 flex items-center gap-2 text-xs">
+      {setupSteps.map((label, i) => (
+        <li key={label} className="flex items-center gap-2 whitespace-nowrap" aria-current={i === CURRENT ? "step" : undefined}>
+          {i > 0 && <span className={cn("h-px w-3 sm:w-5", i <= CURRENT ? "bg-primary" : "bg-border")} aria-hidden="true" />}
+          <span
+            className={cn(
+              "flex size-5 items-center justify-center rounded-full text-[11px] font-semibold",
+              i < CURRENT && "bg-primary text-primary-fg",
+              i === CURRENT && "bg-primary-muted text-primary ring-1 ring-primary",
+              i > CURRENT && "bg-surface-2 text-text-tertiary",
+            )}
+          >
+            {i < CURRENT ? <Check size={12} strokeWidth={3} aria-label="done" /> : i + 1}
+          </span>
+          <span className={i === CURRENT ? "font-medium text-text" : "text-text-secondary"}>{label}</span>
+        </li>
+      ))}
+    </ol>
+  );
+}
 
 export function OnboardingPage() {
   const { createWorkspace } = useWorkspaceContext();
@@ -20,7 +49,7 @@ export function OnboardingPage() {
     setIsSubmitting(true);
     try {
       await createWorkspace(name.trim(), description.trim() || undefined);
-      navigate("/app", { replace: true });
+      navigate("/app/data-import", { replace: true });
     } catch (err) {
       setError(err instanceof Error ? err.message : "Couldn't create the workspace. Please try again.");
       setIsSubmitting(false);
@@ -45,6 +74,7 @@ export function OnboardingPage() {
         </>
       }
     >
+      <SetupProgress />
       <form onSubmit={handleSubmit} className="space-y-4">
         <div>
           <label htmlFor="workspace-name" className="field-label">
@@ -61,7 +91,7 @@ export function OnboardingPage() {
             autoFocus
             maxLength={64}
           />
-          <p className="field-hint">You can create more workspaces later.</p>
+          <p className="field-hint">Usually a team or project. You can create more later.</p>
         </div>
 
         <div>

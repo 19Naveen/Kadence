@@ -1,69 +1,75 @@
 :root {
-  /* Kadence "workbench" palette: neutral surfaces, ink text, one blue for interaction,
-     amber only where data changed. Quiet by default so the data is the loudest thing. */
-  --bg: 240 11% 98%;            /* app canvas   #FAFAFB */
-  --surface: 0 0% 100%;         /* panels, grid #FFFFFF */
-  --surface-2: 240 5% 96%;      /* sidebar, wells #F4F4F5 */
-  --surface-3: 240 5% 92%;      /* hover/active  #E9E9EC */
+  /* White working surfaces, cool neutral structure, slate navigation, jade actions. */
+  --bg: 216 24% 97%;
+  --surface: 0 0% 100%;
+  --surface-2: 216 24% 96%;
+  --surface-3: 215 22% 92%;
 
-  --border: 240 6% 90%;         /* #E4E4E7 */
-  --border-subtle: 240 5% 94%;  /* #EFEFF1 */
+  --border: 215 18% 85%;
+  --border-subtle: 215 22% 92%;
+  --border-control: 215 12% 54%;
 
-  --text: 240 6% 10%;           /* ink #18181B */
-  --text-secondary: 240 4% 34%; /* #52525B */
-  --text-tertiary: 240 3% 56%;  /* #8B8B93 */
+  --text: 213 29% 17%;
+  --text-secondary: 214 16% 35%;
+  --text-tertiary: 214 11% 43%;
 
-  /* Primary: blue #2156D9 — buttons, selection, focus, links (primary-light = hover) */
-  --primary: 222 73% 49%;
-  --primary-light: 222 73% 42%;
-  --primary-muted: 222 85% 96%;
+  --nav-bg: 211 27% 22%;
+  --nav-surface: 211 24% 27%;
+  --nav-hover: 211 22% 31%;
+  --nav-text: 210 30% 96%;
+  --nav-muted: 211 20% 74%;
+  --nav-border: 211 17% 37%;
+  --nav-active: 168 30% 29%;
 
-  --accent: 222 73% 49%;
-  --accent-light: 222 85% 96%;
+  /* Deep jade actions; the logo keeps its fixed brand color. */
+  --primary: 168 85% 21%;
+  --primary-light: 168 85% 17%;
+  --primary-muted: 168 55% 94%;
+  --primary-fg: 0 0% 100%;
 
-  /* Signal: amber — only for "this changed": removed rows, new columns, previews */
-  --signal: 33 86% 38%;
-  --signal-muted: 36 86% 94%;
+  /* Signal: warm orange #C04F0C — only for "this changed": removed rows, new columns, previews */
+  --signal: 22 88% 40%;
+  --signal-muted: 28 95% 94%;
 
-  --success: 152 62% 31%;
-  --success-muted: 145 45% 94%;
-  --warning: 35 100% 33%;
-  --warning-muted: 40 90% 93%;
-  --danger: 5 62% 47%;
-  --danger-muted: 6 75% 96%;
-  --info: 222 73% 49%;
-  --info-muted: 222 85% 96%;
+  --success: 148 60% 29%;
+  --success-muted: 145 45% 93%;
+  --warning: 38 95% 32%;
+  --warning-muted: 42 92% 92%;
+  --danger: 354 70% 46%;
+  --danger-muted: 354 80% 96%;
+  --info: 205 80% 38%;
+  --info-muted: 205 85% 95%;
 
-  --sidebar-w: 248px;
+  --sidebar-w: clamp(212px, 14.75vw, 236px);
   --sidebar-rail: 52px;
   --header-h: 48px;
 }
 
 [data-theme='dark'] {
-  --bg: 240 6% 7%;
-  --surface: 240 5% 10%;
-  --surface-2: 240 5% 12%;
-  --surface-3: 240 4% 17%;
+  --bg: 195 24% 7%;
+  --surface: 195 20% 10%;
+  --surface-2: 195 18% 12%;
+  --surface-3: 194 15% 17%;
 
-  --border: 240 4% 19%;
-  --border-subtle: 240 4% 14%;
+  --border: 194 13% 20%;
+  --border-subtle: 195 15% 14%;
+  --border-control: 205 12% 47%;
 
-  --text: 240 5% 93%;
-  --text-secondary: 240 4% 68%;
-  --text-tertiary: 240 3% 48%;
+  --text: 180 12% 93%;
+  --text-secondary: 185 8% 68%;
+  --text-tertiary: 186 6% 56%;
 
-  --primary: 220 90% 64%;
-  --primary-light: 220 90% 72%;
-  --primary-muted: 222 40% 18%;
+  /* Light jade with ink text: white on a jade this bright would fail contrast */
+  --primary: 168 62% 48%;
+  --primary-light: 168 62% 56%;
+  --primary-muted: 172 40% 16%;
+  --primary-fg: 195 30% 8%;
 
-  --accent: 220 90% 64%;
-  --accent-light: 222 40% 18%;
-
-  --signal: 36 80% 58%;
-  --signal-muted: 33 40% 16%;
+  --signal: 26 92% 62%;
+  --signal-muted: 24 40% 15%;
 
   --success-muted: 150 30% 14%;
-  --warning-muted: 36 40% 15%;
-  --danger-muted: 5 35% 16%;
-  --info-muted: 222 40% 18%;
+  --warning-muted: 38 40% 15%;
+  --danger-muted: 354 35% 17%;
+  --info-muted: 205 40% 17%;
 }

@@ -1,9 +1,10 @@
-import { useEffect, useId, useMemo, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useId, useMemo, useRef, useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
 import { BarChart3, Database, LoaderCircle, Plus, Trash2, X } from "lucide-react";
 import { PageHeader } from "../../components/shared/PageHeader";
 import { PageLoading } from "../../components/shared/PageLoading";
 import { useDatasets, useQueryApi } from "../../lib/hooks/useDatasets";
+import { useWorkspaceContext } from "../../lib/context/WorkspaceContext";
 
 type Aggregation = "sum" | "avg" | "count" | "min" | "max";
 type ChartType = "bar" | "line" | "kpi";
@@ -24,7 +25,15 @@ interface Widget {
   data: Point[];
   /** KPI widgets: the aggregate over all rows. */
   kpi: number | null;
+  loading?: boolean;
+  error?: string;
 }
+
+/** What's kept in browser storage: the chart's settings, never its data (recalculated on load). */
+type WidgetConfig = Omit<Widget, "data" | "kpi" | "loading" | "error">;
+const storageKey = (workspaceId: string) => `kadence.dashboards.${workspaceId}`;
+const toConfig = ({ id, datasetId, datasetName, type, title, dimension, measure, aggregation, topN }: Widget): WidgetConfig =>
+  ({ id, datasetId, datasetName, type, title, dimension, measure, aggregation, topN });
 
 interface FormState {
   title: string;
@@ -156,9 +165,11 @@ function WidgetCard({ widget, datasetName, removed, onRemove }: {
       </div>
 
       <div className="min-h-32 flex-1">
-        {widget.type === "line" && <MiniLineChart data={widget.data} />}
-        {widget.type === "bar" && <MiniBarChart data={widget.data} />}
-        {widget.type === "kpi" && <KPICard value={widget.kpi} label={describe(widget)} />}
+        {widget.loading && <p className="flex items-center gap-2 py-10 text-[13px] text-text-tertiary"><LoaderCircle size={14} className="animate-spin" /> Recalculating…</p>}
+        {widget.error && <p className="py-6 text-[13px] text-danger">{widget.error}</p>}
+        {!widget.loading && !widget.error && widget.type === "line" && <MiniLineChart data={widget.data} />}
+        {!widget.loading && !widget.error && widget.type === "bar" && <MiniBarChart data={widget.data} />}
+        {!widget.loading && !widget.error && widget.type === "kpi" && <KPICard value={widget.kpi} label={describe(widget)} />}
       </div>
 
       <p className="flex items-center gap-1.5 border-t border-border-subtle pt-3 text-xs text-text-tertiary">
@@ -173,6 +184,7 @@ function WidgetCard({ widget, datasetName, removed, onRemove }: {
 export function EDADashboardsPage() {
   const { datasets, loading: datasetsLoading } = useDatasets();
   const { preview, aggregate, execute } = useQueryApi();
+  const { activeWorkspace } = useWorkspaceContext();
   const formId = useId();
 
   const [selectedDatasetId, setSelectedDatasetId] = useState("");
@@ -210,6 +222,49 @@ export function EDADashboardsPage() {
   const numericColumns = useMemo(() => columns.filter((c) => NUMERIC_TYPES.has(schema[c])), [columns, schema]);
   const datasetNames = useMemo(() => new Map(datasets.map((d) => [d.id, d.name])), [datasets]);
 
+  /** Run a chart's query against the dataset's latest version. */
+  const compute = useCallback(async (cfg: WidgetConfig): Promise<Pick<Widget, "data" | "kpi">> => {
+    if (cfg.type === "kpi") {
+      const expr = cfg.aggregation === "count" ? "COUNT(*)" : `${cfg.aggregation.toUpperCase()}(${quoteIdent(cfg.measure!)})`;
+      const res = await execute(cfg.datasetId, `SELECT ${expr} AS value FROM dataset`, 1);
+      const raw = res.rows[0]?.[0];
+      return { data: [], kpi: raw == null ? null : Number(raw) };
+    }
+    const points = await aggregate(cfg.datasetId, cfg.dimension, cfg.measure, cfg.aggregation, cfg.topN);
+    const data = points.map((p) => ({ label: p.label ?? "(empty)", value: Number(p.value ?? 0) }));
+    // The API returns groups ordered by value; a line reads left to right, so order by label.
+    if (cfg.type === "line") data.sort((a, b) => a.label.localeCompare(b.label, undefined, { numeric: true }));
+    return { data, kpi: null };
+  }, [aggregate, execute]);
+
+  // Restore this workspace's charts and recalculate them; save settings whenever the set changes.
+  // `hydratedKey` flips in the same render as the restored widgets, so the first save can't
+  // overwrite storage with the empty list from before the restore.
+  const computeRef = useRef(compute);
+  computeRef.current = compute;
+  const [hydratedKey, setHydratedKey] = useState<string | null>(null);
+  const workspaceId = activeWorkspace?.id;
+  useEffect(() => {
+    if (!workspaceId) return;
+    const key = storageKey(workspaceId);
+    let configs: WidgetConfig[] = [];
+    try { configs = JSON.parse(localStorage.getItem(key) ?? "[]"); } catch { /* storage unavailable or corrupt */ }
+    setWidgets(configs.map((c) => ({ ...c, data: [], kpi: null, loading: true })));
+    setHydratedKey(key);
+    let cancelled = false;
+    for (const c of configs) {
+      computeRef.current(c)
+        .then((r) => { if (!cancelled) setWidgets((ws) => ws.map((w) => (w.id === c.id ? { ...w, ...r, loading: false } : w))); })
+        .catch((e) => { if (!cancelled) setWidgets((ws) => ws.map((w) => (w.id === c.id ? { ...w, loading: false, error: (e as Error).message } : w))); });
+    }
+    return () => { cancelled = true; };
+  }, [workspaceId]);
+
+  useEffect(() => {
+    if (!workspaceId || hydratedKey !== storageKey(workspaceId)) return;
+    try { localStorage.setItem(hydratedKey, JSON.stringify(widgets.map(toConfig))); } catch { /* storage unavailable */ }
+  }, [widgets, hydratedKey, workspaceId]);
+
   const patchForm = (patch: Partial<FormState>) => setForm((f) => ({ ...f, ...patch }));
 
   const selectDataset = (id: string) => {
@@ -232,20 +287,7 @@ export function EDADashboardsPage() {
     setSubmitting(true);
     setFormError("");
     try {
-      let data: Point[] = [];
-      let kpi: number | null = null;
-      if (f.type === "kpi") {
-        const expr = aggregation === "count" ? "COUNT(*)" : `${aggregation.toUpperCase()}(${quoteIdent(measure!)})`;
-        const res = await execute(datasetId, `SELECT ${expr} AS value FROM dataset`, 1);
-        const raw = res.rows[0]?.[0];
-        kpi = raw == null ? null : Number(raw);
-      } else {
-        const points = await aggregate(datasetId, f.dimension, measure, aggregation, f.topN);
-        data = points.map((p) => ({ label: p.label ?? "(empty)", value: Number(p.value ?? 0) }));
-        // The API returns groups ordered by value; a line reads left to right, so order by label.
-        if (f.type === "line") data.sort((a, b) => a.label.localeCompare(b.label, undefined, { numeric: true }));
-      }
-      setWidgets((prev) => [...prev, {
+      const cfg: WidgetConfig = {
         id: crypto.randomUUID(),
         datasetId,
         datasetName,
@@ -255,9 +297,9 @@ export function EDADashboardsPage() {
         measure,
         aggregation,
         topN: f.topN,
-        data,
-        kpi,
-      }]);
+      };
+      const result = await compute(cfg);
+      setWidgets((prev) => [...prev, { ...cfg, ...result }]);
       setIsAdding(false);
       setForm(INITIAL_FORM);
     } catch (err) {
@@ -275,11 +317,12 @@ export function EDADashboardsPage() {
     <div>
       <PageHeader
         title="Dashboards"
-        subtitle="Build charts from the latest version of a dataset. Charts are not saved yet: they reset when you leave this page."
+        subtitle="Charts on the latest version of your datasets, kept in this browser and recalculated on open."
         actions={
           <>
+            <label htmlFor={`${formId}-dataset`} className="text-[13px] text-text-secondary">Dataset</label>
             <select
-              aria-label="Dataset for new charts"
+              id={`${formId}-dataset`}
               className="input w-auto min-w-48 max-w-72"
               value={selectedDatasetId}
               onChange={(e) => selectDataset(e.target.value)}
@@ -288,10 +331,12 @@ export function EDADashboardsPage() {
               {datasets.length === 0 && <option value="">{datasetsLoading ? "Loading…" : "No datasets"}</option>}
               {datasets.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
             </select>
-            <button type="button" onClick={() => setIsAdding(true)} disabled={addDisabled} className="btn btn-primary">
-              {columnsLoading ? <LoaderCircle size={15} className="animate-spin" /> : <Plus size={14} />}
-              {columnsLoading ? "Loading columns…" : "Add chart"}
-            </button>
+            {widgets.length > 0 && (
+              <button type="button" onClick={() => setIsAdding(true)} disabled={addDisabled} className="btn btn-primary">
+                {columnsLoading ? <LoaderCircle size={15} className="animate-spin" /> : <Plus size={14} />}
+                {columnsLoading ? "Loading columns…" : "Add chart"}
+              </button>
+            )}
           </>
         }
       />

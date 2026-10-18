@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { Calendar, ToggleLeft } from "lucide-react";
 import { cn } from "../../lib/cn";
 import { formatCount } from "../../lib/format";
@@ -125,9 +125,11 @@ export function useOtherDataset(datasetId: string, limit = 20) {
       .finally(() => { if (!cancelled) setLoading(false); });
     return () => { cancelled = true; };
   }, [datasetId, limit, preview]);
-  const table: Table | null = data
-    ? { columns: data.columns.map((name) => ({ name, type: data.dataset_schema[name] ?? "string" })), rows: data.rows }
-    : null;
+  // Memoized: callers use `table` as an effect dependency, so it must keep its identity between renders.
+  const table: Table | null = useMemo(
+    () => (data ? { columns: data.columns.map((name) => ({ name, type: data.dataset_schema[name] ?? "string" })), rows: data.rows } : null),
+    [data],
+  );
   return { table, loading, error };
 }
 

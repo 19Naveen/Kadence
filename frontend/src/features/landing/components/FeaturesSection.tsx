@@ -5,9 +5,9 @@ export function FeaturesSection() {
     <section id="features" className="scroll-mt-16 border-t border-border px-6 py-20">
       <div className="mx-auto max-w-6xl">
         <div className="mb-10 max-w-2xl">
-          <h2 className="text-2xl font-semibold sm:text-3xl">From raw files to answers</h2>
+          <h2 className="text-2xl font-semibold sm:text-3xl">What's in the workspace</h2>
           <p className="mt-2 text-base text-text-secondary">
-            Import, shape and query your data in one workspace, with every version kept.
+            Import, shape, query and chart in one place. Each part reads the latest version of your datasets.
           </p>
         </div>
 

@@ -635,7 +635,7 @@ export const LOCAL_OPS: Record<string, TransformOp> = {
 
   // ── Combine (server-only; previewed via the API) ──
   join: {
-    cat: "Combine", label: "Join Dataset", desc: "Add columns from another dataset by matching a key",
+    cat: "Combine", label: "Join", desc: "Add columns from another dataset by matching a key",
     fields: [
       { key: "dataset_id", label: "Dataset", kind: "dataset" },
       { key: "left_on", label: "This column", kind: "column" },

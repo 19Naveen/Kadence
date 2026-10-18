@@ -20,7 +20,6 @@ export function LandingFooter() {
               <p className="section-label">Product</p>
               <div className="flex flex-col gap-2">
                 <a href="#features" className={linkClass}>Features</a>
-                <a href="#how-it-works" className={linkClass}>How it works</a>
               </div>
             </div>
             <div className="space-y-3">

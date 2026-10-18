@@ -7,6 +7,8 @@ import {
 import { cn } from "../../lib/cn";
 import { useAuthContext } from "../../lib/context/AuthContext";
 import { useWorkspaceContext } from "../../lib/context/WorkspaceContext";
+import { BrandMark, LogoMark } from "./BrandMark";
+import { getTheme, setTheme, type ThemeChoice } from "../../lib/theme";
 import { ErrorBoundary } from "./ErrorBoundary";
 import { PageLoading } from "./PageLoading";
 
@@ -28,7 +30,7 @@ const navGroups = [
     ],
   },
   {
-    title: "Models · beta",
+    title: "Machine learning · beta",
     items: [
       { to: "/app/automl-lab", label: "AutoML Lab", Icon: FlaskConical },
       { to: "/app/ml-training", label: "Model training", Icon: BrainCircuit },
@@ -104,7 +106,7 @@ function WorkspaceSwitcher({ collapsed }: { collapsed: boolean }) {
         title={collapsed ? activeWorkspace?.name : undefined}
         className={cn("flex h-9 w-full items-center gap-2 rounded-md text-left transition-colors hover:bg-surface-3", collapsed ? "justify-center px-0" : "px-2")}
       >
-        <span className="flex size-6 shrink-0 items-center justify-center rounded bg-text text-[11px] font-semibold text-surface">{initial}</span>
+        <span className="flex size-6 shrink-0 items-center justify-center rounded bg-surface text-[11px] font-semibold text-primary ring-1 ring-border">{initial}</span>
         {!collapsed && (
           <>
             <span className="min-w-0 flex-1 truncate text-[13.5px] font-medium">{activeWorkspace?.name ?? "Loading…"}</span>
@@ -196,11 +198,40 @@ function UserMenu({ collapsed }: { collapsed: boolean }) {
           <MenuItem icon={<UserRound size={14} />} onClick={() => go("/app/about")}>Your profile</MenuItem>
           <MenuItem icon={<Settings size={14} />} onClick={() => go("/app/workspace-settings")}>Workspace settings</MenuItem>
           <div className="my-1 h-px bg-border" />
+          <ThemePicker />
+          <div className="my-1 h-px bg-border" />
           <MenuItem icon={<LogOut size={14} />} danger onClick={() => { setOpen(false); logout(); navigate("/", { replace: true }); }}>
             Sign out
           </MenuItem>
         </div>
       )}
+    </div>
+  );
+}
+
+const THEMES: [ThemeChoice, string][] = [["system", "System"], ["light", "Light"], ["dark", "Dark"]];
+
+function ThemePicker() {
+  const [choice, setChoice] = useState(getTheme);
+  return (
+    <div className="flex items-center justify-between gap-2 px-2 py-1">
+      <span className="text-[13px] text-text">Theme</span>
+      <div role="radiogroup" aria-label="Theme" className="flex rounded-md bg-surface-2 p-0.5">
+        {THEMES.map(([value, label]) => (
+          <button
+            key={value}
+            role="radio"
+            aria-checked={choice === value}
+            onClick={() => { setTheme(value); setChoice(value); }}
+            className={cn(
+              "h-6 rounded px-2 text-xs transition-colors",
+              choice === value ? "bg-surface font-medium text-text shadow-soft-sm" : "text-text-secondary hover:text-text",
+            )}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
     </div>
   );
 }
@@ -221,8 +252,11 @@ function MenuItem({ icon, children, onClick, danger }: { icon: ReactNode; childr
 function SidebarContent({ collapsed, onToggle, onNavigate }: { collapsed: boolean; onToggle?: () => void; onNavigate?: () => void }) {
   return (
     <>
-      <div className={cn("flex items-center gap-1 pt-2.5", collapsed ? "flex-col px-2" : "px-2.5")}>
-        <WorkspaceSwitcher collapsed={collapsed} />
+      <div className={cn("flex min-h-14 items-center gap-2", collapsed ? "flex-col py-3 px-2" : "px-3.5")}>
+        <Link to="/app" onClick={onNavigate} aria-label="Kadence home" title="Home" className="flex min-w-0 flex-1 items-center gap-2 rounded-md">
+          <LogoMark className="size-6" />
+          {!collapsed && <span className="text-lg font-semibold tracking-tight">Kadence</span>}
+        </Link>
         {onToggle && (
           <button
             className="btn-icon shrink-0 text-text-tertiary"
@@ -235,9 +269,14 @@ function SidebarContent({ collapsed, onToggle, onNavigate }: { collapsed: boolea
         )}
       </div>
 
+      <div className={cn("flex min-w-0", collapsed ? "px-2" : "px-2.5")}>
+        <WorkspaceSwitcher collapsed={collapsed} />
+      </div>
+
       <div className={cn("pt-3", collapsed ? "px-2" : "px-2.5")}>
         <Link
           to="/app/data-import"
+          state={{ add: true }}
           onClick={onNavigate}
           title={collapsed ? "Add data" : undefined}
           className={cn(
@@ -251,7 +290,7 @@ function SidebarContent({ collapsed, onToggle, onNavigate }: { collapsed: boolea
 
       <nav aria-label="Main" className={cn("mt-3 flex-1 overflow-y-auto pb-3", collapsed ? "px-2" : "px-2.5")}>
         {navGroups.map((group, gi) => (
-          <div key={gi} className={cn(gi > 0 && (collapsed ? "mt-2 border-t border-border pt-2" : "mt-4"))}>
+          <div key={gi} className={cn(gi > 0 && "mt-3 border-t border-border pt-3")}>
             {group.title && !collapsed && <p className="mb-1 px-2 text-xs text-text-tertiary">{group.title}</p>}
             <ul className="space-y-px">
               {group.items.map(({ to, label, Icon, ...rest }) => (
@@ -266,7 +305,7 @@ function SidebarContent({ collapsed, onToggle, onNavigate }: { collapsed: boolea
                       cn(
                         "flex h-8 items-center gap-2.5 rounded-md text-[13.5px] transition-colors",
                         collapsed ? "justify-center" : "px-2",
-                        isActive ? "bg-surface-3 font-medium text-text" : "text-text-secondary hover:bg-surface-3/60 hover:text-text",
+                        isActive ? "bg-primary-muted font-medium text-primary" : "text-text-secondary hover:bg-surface-3/70 hover:text-text",
                       )
                     }
                   >
@@ -316,7 +355,7 @@ export function AppShell() {
     <div className="flex h-dvh w-full overflow-hidden bg-bg text-text">
       <aside
         className={cn(
-          "hidden shrink-0 flex-col border-r border-border bg-surface-2 transition-[width] duration-150 lg:flex",
+          "app-sidebar hidden shrink-0 flex-col border-r border-border transition-[width] duration-150 lg:flex",
           collapsed ? "w-(--sidebar-rail)" : "w-(--sidebar-w)",
         )}
       >
@@ -325,7 +364,7 @@ export function AppShell() {
 
       {mobileOpen && (
         <div className="fixed inset-0 z-50 flex lg:hidden" role="dialog" aria-modal="true" aria-label="Navigation">
-          <aside className="flex w-[min(var(--sidebar-w),85vw)] flex-col bg-surface-2 shadow-soft-lg animate-fade-in">
+          <aside className="app-sidebar flex w-[min(var(--sidebar-w),85vw)] flex-col shadow-soft-lg animate-fade-in">
             <SidebarContent collapsed={false} onNavigate={() => setMobileOpen(false)} />
           </aside>
           <button aria-label="Close navigation" className="flex-1 bg-text/30" onClick={() => setMobileOpen(false)} />
@@ -337,7 +376,7 @@ export function AppShell() {
           <button className="btn-icon" aria-label="Open navigation" onClick={() => setMobileOpen(true)}>
             {mobileOpen ? <X size={18} /> : <Menu size={18} />}
           </button>
-          <span className="text-sm font-semibold">Kadence</span>
+          <BrandMark size="sm" />
         </header>
 
         <main className={cn("min-h-0 flex-1", fullBleed ? "flex flex-col overflow-hidden" : "overflow-y-auto")}>

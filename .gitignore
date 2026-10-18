@@ -36,3 +36,9 @@ ds-bundle/
 .design-sync/learnings/
 .design-sync/node_modules
 frontend/.design-system/
+.deadline/
+
+# Local visual review captures and measurement caches
+.impeccable/build/
+.impeccable/review/
+.impeccable/hook.cache.json

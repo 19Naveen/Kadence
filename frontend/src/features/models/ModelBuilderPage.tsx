@@ -126,16 +126,16 @@ export function ModelBuilderPage() {
   }
 
   const topBar = (
-    <header className="flex h-12 shrink-0 items-center gap-3 border-b border-border bg-surface px-4">
+    <header className="workbench-header">
       <Link to="/app/models" className="btn-icon -ml-1" aria-label="Back to models" title="Back to models"><ArrowLeft size={16} /></Link>
-      <h1 className="text-[15px] font-semibold">New model</h1>
+      <h1 className="workbench-title">New model</h1>
       {datasets.length >= 2 && (
         <>
-          <label htmlFor="model-name" className="sr-only">Model name</label>
+          <label htmlFor="model-name" className="ml-2 text-[13px] text-text-secondary">Name</label>
           <input
             id="model-name"
             className="input h-8 w-64 font-mono text-[13px]"
-            placeholder="model_name"
+            placeholder="e.g. orders_with_customers"
             value={name}
             disabled={creating}
             onChange={(e) => setCustomName(e.target.value)}
@@ -290,6 +290,10 @@ function JoinClause({ clause, index, datasets, left, result, evaluating, onChang
   const typeMismatch = leftType && rightType && leftType !== rightType && !(numeric(leftType) && numeric(rightType));
   const stats = result?.stats;
   const id = `join-${clause.key}`;
+  // Columns the other table brings that the table so far already has: the join renames them with _right.
+  const clashes = left && other.table
+    ? other.table.columns.map((c) => c.name).filter((n) => n !== clause.right_on && left.columns.some((c) => c.name === n))
+    : [];
 
   return (
     <div className="rounded-md border border-border bg-surface">
@@ -352,6 +356,15 @@ function JoinClause({ clause, index, datasets, left, result, evaluating, onChang
                     <span>Rows will be duplicated: {formatCount(stats.leftRows)} → {formatCount(stats.resultRows)}. Use a key that's unique in {otherName}, or group it first.</span>
                   </p>
                 )}
+                {clashes.length > 0 && (
+                  <p className="flex gap-2 rounded-md border border-signal/30 bg-signal-muted px-2.5 py-1.5 text-signal">
+                    <AlertTriangle size={14} className="mt-0.5 shrink-0" />
+                    <span>
+                      <span className="font-mono">{clashes.join(", ")}</span> already {clashes.length === 1 ? "exists" : "exist"}, so the {clashes.length === 1 ? "copy" : "copies"} from {otherName} {clashes.length === 1 ? "comes" : "come"} in as{" "}
+                      <span className="font-mono">{clashes.map((n) => `${n}_right`).join(", ")}</span>. Use "Keep only some columns" to drop {clashes.length === 1 ? "it" : "them"}.
+                    </span>
+                  </p>
+                )}
               </>
             ) : !left ? (
               <p className="text-text-tertiary">Finish the join above first.</p>
@@ -391,7 +404,7 @@ function Diagram({ base, clauses, datasets, name, rows }: {
           const d = datasets.find((x) => x.id === c.dataset_id);
           return (
             <Fragment key={c.key}>
-              <Arrow label={`${c.how} join${c.left_on && c.right_on ? ` · ${c.left_on} = ${c.right_on}` : ""}`} />
+              <Arrow label={`${c.how} join${c.left_on && c.right_on ? ` on ${c.left_on === c.right_on ? c.left_on : `${c.left_on} = ${c.right_on}`}` : ""}`} />
               <DiagramCard title={d?.name ?? "—"} detail={`${formatCount(d?.latest_row_count)} rows`} />
             </Fragment>
           );
@@ -405,7 +418,7 @@ function Diagram({ base, clauses, datasets, name, rows }: {
 
 function DiagramCard({ title, detail, primary }: { title: string; detail: string; primary?: boolean }) {
   return (
-    <div className={cn("w-44 shrink-0 rounded-md border bg-surface px-3 py-2", primary ? "border-primary" : "border-border")}>
+    <div className={cn("w-40 shrink-0 rounded-md border bg-surface px-3 py-2", primary ? "border-primary" : "border-border")}>
       <p className={cn("truncate text-[13px] font-medium", primary && "text-primary")} title={title}>{title}</p>
       <p className="tabular truncate text-[11px] text-text-tertiary">{detail}</p>
     </div>
@@ -414,7 +427,7 @@ function DiagramCard({ title, detail, primary }: { title: string; detail: string
 
 function Arrow({ label }: { label: string }) {
   return (
-    <div className="flex w-40 shrink-0 flex-col items-center px-1">
+    <div className="flex w-32 shrink-0 flex-col items-center px-1">
       <span className="max-w-full truncate font-mono text-[10.5px] text-text-secondary" title={label}>{label}</span>
       <span aria-hidden="true" className="mt-1 flex w-full items-center text-text-tertiary">
         <span className="h-[1.5px] flex-1 bg-current" />
